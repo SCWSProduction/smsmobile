@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="light" data-app-version="20261207b">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef2f7" />
+  <title>SMS Mobile</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sms_theme") || "system";
+        var dark = t === "dark" || (t !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#0c1017" : "#eef2f7");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="manifest" href="manifest.webmanifest?v=20261207a" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SMS Mobile" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&family=Outfit:wght@700;800&family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/base.css?v=20261207p" />
+  <link rel="stylesheet" href="assets/css/views.css?v=20261207t" />
+  <link rel="stylesheet" href="assets/css/map.css?v=20261207r" />
+  <link rel="stylesheet" href="assets/css/nav.css?v=20261207h" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-status-scrim" aria-hidden="true"></div>
+
+    <!-- Floating Top Controls -->
+    <div class="floating-top-controls">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="topLocBtn" class="glass-pill-btn" type="button" aria-label="Change Location">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="topLocLabel"></span>
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65;"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button id="topRouteBackBtn" class="glass-circle-btn hidden" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="floating-top-right">
+        <button id="mapLocateBtn" class="glass-circle-btn hidden" type="button" aria-label="Locate">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+        </button>
+        <button id="menuBtn" class="glass-circle-btn" type="button" aria-label="Options">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mock Time & Dev Mode Banners -->
+    <div id="mockTimeBanner" class="mock-time-banner hidden">
+      <span id="mockTimeBannerText"></span>
+      <button id="resetMockTimeBtn" class="banner-reset-btn" type="button" data-i18n="resetLive">恢復即時</button>
+    </div>
+    <div id="devModeBanner" class="dev-mode-banner hidden">
+      <span>DEV MODE</span>
+      <button id="exitDevModeBtn" class="banner-reset-btn" type="button" data-i18n="exitDev">關閉</button>
+    </div>
+
+    <!-- Tab 1: Home -->
+    <main id="homeView" class="view">
+      <div id="homeStationHero"></div>
+
+      <div class="home-content-sheet">
+        <div id="homeSegBar" class="nav-sort-bar home-seg-bar" role="tablist">
+          <div id="homeSegIndicator" class="nav-sort-indicator" style="--sort-idx:0;"></div>
+          <button class="nav-sort-btn home-seg-btn active" type="button" data-home-seg="0" data-i18n="homeTabNext">下班車</button>
+          <button class="nav-sort-btn home-seg-btn" type="button" data-home-seg="1" data-i18n="homeTabRoutes">常用路綫</button>
+          <button class="nav-sort-btn home-seg-btn" type="button" data-home-seg="2" data-i18n="homeTabShops">車站商店</button>
+        </div>
+
+        <div id="homePanelNext" class="home-seg-panel">
+          <div id="homeNearbyCard"></div>
+        </div>
+
+        <div id="homePanelRoutes" class="home-seg-panel hidden">
+          <div id="homeFavTrips"></div>
+        </div>
+
+        <div id="homePanelShops" class="home-seg-panel hidden">
+          <div id="homeStationShops"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 2: Interactive SVG Map & Journey Planner -->
+    <main id="mapView" class="view map-view-wrap hidden">
+      <div id="mapHighlightBanner" class="route-highlight-banner hidden">
+        <span id="mapHighlightText"></span>
+        <button id="mapHighlightClear" class="route-highlight-clear" type="button" data-i18n="clearHighlight">清除路綫</button>
+      </div>
+
+      <div id="mapStage" class="map-stage">
+        <svg id="mapSvg" class="map-svg" viewBox="-125 -10 1175 900" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <!-- Floating Station Callout [↗ 起點 | ↘ 終點] -->
+      <div id="mapCallout" class="map-callout hidden">
+        <button id="mapCalloutOrigin" class="map-callout-btn" type="button">
+          <span class="callout-badge origin">↗</span>
+          <span data-i18n="originBtn">起點</span>
+        </button>
+        <span class="map-callout-sep"></span>
+        <button id="mapCalloutDest" class="map-callout-btn" type="button">
+          <span class="callout-badge dest">↘</span>
+          <span data-i18n="destBtn">終點</span>
+        </button>
+      </div>
+
+      <!-- Floating Bottom Origin/Dest Planner Bar -->
+      <div id="mapPlannerBar" class="map-planner-bar">
+        <div id="mapSearchSuggestions" class="map-search-suggestions hidden"></div>
+        <div class="map-planner-card">
+          <div class="map-planner-fields">
+            <div class="map-planner-field">
+              <span class="nav-dot origin"></span>
+              <input id="mapOriginInput" type="text" data-i18n-ph="originPlaceholder" placeholder="選擇起點或地點" autocomplete="off" />
+            </div>
+            <div class="map-planner-field">
+              <span class="nav-dot dest"></span>
+              <input id="mapDestInput" type="text" data-i18n-ph="destPlaceholder" placeholder="選擇終點或地點" autocomplete="off" />
+            </div>
+          </div>
+          <button id="mapSwapBtn" class="map-swap-btn" type="button" aria-label="Swap">⇅</button>
+        </div>
+      </div>
+
+      <!-- Split-Screen Route Detail Sheet -->
+      <div id="mapRouteSheet" class="map-route-sheet hidden">
+        <div class="sheet-drag-handle" aria-hidden="true"></div>
+        <div id="mapRouteSheetHead" class="map-route-sheet-head"></div>
+        <div id="mapRouteSheetBody" class="map-route-sheet-body"></div>
+      </div>
+
+      <!-- MTR-Style Station Info & Live ETA Sheet -->
+      <div id="mapStationSheet" class="map-station-sheet hidden">
+        <div class="sheet-drag-handle" aria-hidden="true"></div>
+        <div class="map-sheet-head">
+          <div class="map-sheet-title-wrap">
+            <div id="mapSheetTitle" class="map-sheet-title"></div>
+          </div>
+          <div class="map-sheet-head-actions">
+            <button id="mapSheetFavBtn" class="glass-circle-btn sm fav-heart-btn" type="button" aria-label="Favorite">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button id="mapSheetCloseBtn" class="glass-circle-btn sm" type="button" aria-label="Close">✕</button>
+          </div>
+        </div>
+        <div id="mapSheetLineTabs" class="map-sheet-line-tabs"></div>
+        <div class="map-sheet-scroll">
+          <div id="mapSheetEtaBox" class="map-sheet-eta-box"></div>
+          <div id="mapSheetShortcuts" class="map-sheet-shortcuts"></div>
+          <div id="mapSheetShops" class="map-sheet-shops"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 3: Saved (Journeys & Stations) -->
+    <main id="favView" class="view hidden">
+      <div class="section-bar">
+        <h1 class="section-title" data-i18n="tabFav">收藏</h1>
+      </div>
+      <div class="group-header" data-i18n="favRoutesTitle">常用路綫</div>
+      <div id="favTabTrips"></div>
+      <div class="group-header" data-i18n="favTitle">常用車站</div>
+      <div id="favTabStations"></div>
+    </main>
+
+    <!-- Tab 4: Lines & Timetable Status -->
+    <main id="linesView" class="view hidden">
+      <div class="section-bar">
+        <h1 class="section-title" data-i18n="tabLines">路綫</h1>
+      </div>
+      <div class="group-header" data-i18n="lineStatusTitle">各綫服務狀況</div>
+      <div id="linesStatusList" class="line-status-list"></div>
+
+      <div class="group-header" data-i18n="nextTrainTitle">下班列車</div>
+      <div id="nextLineFilter" class="line-filter-row"></div>
+      <div id="nextStationStrip" class="station-strip"></div>
+      <div id="nextPlatformsList"></div>
+    </main>
+
+    <!-- Search View -->
+    <main id="searchView" class="view hidden">
+      <div class="section-bar">
+        <h1 class="section-title" data-i18n="searchTitle">搜尋</h1>
+      </div>
+      <div class="search-box-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="searchInput" class="search-input" type="text" data-i18n-ph="searchPlaceholder" placeholder="搜尋車站、代碼、路綫或出口地標" autocomplete="off" />
+      </div>
+      <div id="searchResults"></div>
+    </main>
+
+    <!-- Journey Results Overlay (Opened from Map Planner / Saved Trips) -->
+    <section id="journeyOverlay" class="journey-overlay hidden" aria-label="Journey Results">
+      <div class="journey-overlay-header">
+        <button id="journeyBackBtn" class="glass-circle-btn sm" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="journey-header-route">
+          <span id="journeyOrigLabel"></span>
+          <button id="journeySwapBtn" class="journey-swap-mini" type="button" aria-label="Swap">⇄</button>
+          <span id="journeyDestLabel"></span>
+        </div>
+        <button id="journeyFavBtn" class="glass-circle-btn sm fav-heart-btn" type="button" aria-label="Favorite Trip">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </div>
+      <div class="journey-overlay-body">
+        <button id="journeyFareBar" class="journey-fare-bar" type="button">
+          <span id="journeyPaxLabel"></span>
+          <span id="journeyFareRange" class="journey-fare-val"></span>
+        </button>
+        <div id="journeyDepartBar" class="journey-depart-bar">
+          <div class="journey-depart-left">
+            <span data-i18n="departTimeLabel">出發</span>
+            <div class="journey-depart-pills">
+              <button id="journeyDepartNowBtn" class="journey-dep-pill active" type="button" data-i18n="departNow">現在</button>
+              <button id="journeyDepartCustomBtn" class="journey-dep-pill" type="button" data-i18n="departCustom">自訂</button>
+            </div>
+          </div>
+          <input id="journeyDepartInput" class="journey-depart-input hidden" type="time" />
+        </div>
+        <div id="journeyExitBanner" class="journey-exit-banner hidden"></div>
+        <div id="journeyResults"></div>
+      </div>
+    </section>
+
+    <!-- Floating Glass Toast -->
+    <div id="glassToast" class="glass-toast hidden" role="status" aria-live="polite">
+      <span id="glassToastText"></span>
+      <button id="glassToastAction" class="glass-toast-action hidden" type="button"></button>
+    </div>
+
+    <!-- Bottom Liquid Glass 4+1 Navigation Bar -->
+    <nav class="liquid-nav-wrap" aria-label="Main Navigation">
+      <div class="liquid-nav-row">
+        <div class="liquid-pill-bar">
+          <div id="navPillIndicator" class="nav-pill-indicator"></div>
+          <button class="nav-tab active" type="button" data-tab="home">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+            <span class="nav-label" data-i18n="tabHome">首頁</span>
+          </button>
+          <button class="nav-tab" type="button" data-tab="map">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="4"/><path d="M4 11h16"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/><path d="M7 17l-2 4M17 17l2 4"/></svg>
+            <span class="nav-label" data-i18n="tabMap">車程</span>
+          </button>
+          <button class="nav-tab" type="button" data-tab="fav">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="nav-label" data-i18n="tabFav">收藏</span>
+          </button>
+          <button class="nav-tab" type="button" data-tab="lines">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h5a4 4 0 0 1 4 4v5.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7"/></svg>
+            <span class="nav-label" data-i18n="tabLines">路綫</span>
+          </button>
+        </div>
+        <button id="navSearchBtn" class="liquid-search-orb" type="button" data-tab="search" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Options Popover -->
+    <div id="optionsModal" class="options-overlay hidden">
+      <div class="options-backdrop"></div>
+      <div class="options-popover">
+        <div class="opt-row">
+          <span class="opt-label" data-i18n="optLang">語言</span>
+          <div class="glass-segment" style="--seg-count: 2;">
+            <div id="optLangIndicator" class="seg-indicator"></div>
+            <button id="optLangZh" class="seg-btn" type="button">中文</button>
+            <button id="optLangEn" class="seg-btn" type="button">ENG</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label" data-i18n="optTheme">外觀</span>
+          <div class="glass-segment" style="--seg-count: 3;">
+            <div id="optThemeIndicator" class="seg-indicator"></div>
+            <button id="optThemeSystem" class="seg-btn" type="button" data-i18n="optThemeAuto">自動</button>
+            <button id="optThemeLight" class="seg-btn" type="button">☀</button>
+            <button id="optThemeDark" class="seg-btn" type="button">☾</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span class="opt-label" data-i18n="optFont">字體大小</span>
+          <div class="glass-segment" style="--seg-count: 2;">
+            <div id="optFontSizeIndicator" class="seg-indicator"></div>
+            <button id="optFontNormal" class="seg-btn" type="button" data-i18n="optFontNormal">標準</button>
+            <button id="optFontLarge" class="seg-btn" type="button" data-i18n="optFontLarge">大字</button>
+          </div>
+        </div>
+        <div class="opt-divider"></div>
+        <div class="opt-row">
+          <span class="opt-label" data-i18n="optTime">時間</span>
+          <div class="glass-segment" style="--seg-count: 3;">
+            <div id="optTimeIndicator" class="seg-indicator"></div>
+            <button id="optTimeHk" class="seg-btn" type="button" data-i18n="optTimeHk">香港</button>
+            <button id="optTimeLocal" class="seg-btn" type="button" data-i18n="optTimeLocal">本地</button>
+            <button id="optTimeCustom" class="seg-btn" type="button" data-i18n="optTimeCustom">自訂</button>
+          </div>
+        </div>
+        <div id="optMockTimeRow" class="opt-time-row hidden">
+          <input id="mockDateTimeInput" class="opt-datetime-input" type="datetime-local" />
+        </div>
+        <div class="opt-divider"></div>
+        <button id="optShareMapBtn" class="opt-share-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-i18n="shareMapPng">分享路綫圖 (PNG)</span>
+        </button>
+        <div class="opt-footer">
+          <div id="optVersionMeta"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Station Detail / Alert Modal -->
+    <div id="stationModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="stationModalTitle"></h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="modalFavBtn" class="glass-circle-btn sm fav-heart-btn" type="button" aria-label="Favorite">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="glass-circle-btn sm" type="button" data-close-modal="1" aria-label="Close">✕</button>
+          </div>
+        </div>
+        <div id="stationModalBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Itinerary Detail Modal -->
+    <div id="navDetailModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 data-i18n="detailsBtn">詳細行程</h2>
+          <button class="glass-circle-btn sm" type="button" data-close-modal="1" aria-label="Close">✕</button>
+        </div>
+        <div id="navDetailBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Mock Location Modal -->
+    <div id="locModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 data-i18n="pickLocation">選擇目前模擬車站</h2>
+          <button class="glass-circle-btn sm" type="button" data-close-modal="1" aria-label="Close">✕</button>
+        </div>
+        <div id="locModalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script charset="UTF-8" src="data/network.js?v=20261207g"></script>
+  <script charset="UTF-8" src="data/fares.js?v=20261207d"></script>
+  <script charset="UTF-8" src="assets/js/core.js?v=20261207l"></script>
+  <script charset="UTF-8" src="assets/js/eta.js?v=20261207d"></script>
+  <script charset="UTF-8" src="assets/js/router.js?v=20261207d"></script>
+  <script charset="UTF-8" src="assets/js/map-renderer.js?v=20261207e"></script>
+  <script charset="UTF-8" src="assets/js/map.js?v=20261207y"></script>
+  <script charset="UTF-8" src="assets/js/views.js?v=20261207u"></script>
+  <script charset="UTF-8" src="assets/js/main.js?v=20261207q"></script>
+</body>
+</html>
