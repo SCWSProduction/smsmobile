@@ -844,13 +844,13 @@ window.SMS_NETWORK = {
         { stationId: "suica_bay", dtToNext: 3 },
         { stationId: "nam_wai", dtToNext: 2 },
         { stationId: "nam_ching", dtToNext: 2 },
-        { stationId: "mei_foo_wong", dtToNext: 3 },
+        { stationId: "mei_foo_wong", dtToNext: 2 },
         { stationId: "city_two", dtToNext: 0 }
       ],
       branch: {
         from: "mei_foo_wong",
         stops: [
-          { stationId: "racecourse", dtFromBranch: 3 }
+          { stationId: "racecourse", dtFromBranch: 4 }
         ]
       },
       futureExtensions: [
@@ -887,7 +887,7 @@ window.SMS_NETWORK = {
       ],
       stops: [
         { stationId: "deer_lake", dtToNext: 3 },
-        { stationId: "pak_tin", dtToNext: 2 },
+        { stationId: "pak_tin", dtToNext: 3 },
         { stationId: "chung_muk", dtToNext: 3 },
         { stationId: "pak_shui", dtToNext: 2 },
         { stationId: "pak_shui_west", dtToNext: 2 },
@@ -921,8 +921,8 @@ window.SMS_NETWORK = {
         [65, 570]
       ],
       stops: [
-        { stationId: "sau_pei_wan", dtToNext: 2 },
-        { stationId: "south_point", dtToNext: 5, crossHarbour: true },
+        { stationId: "sau_pei_wan", dtToNext: 3 },
+        { stationId: "south_point", dtToNext: 6, crossHarbour: true },
         { stationId: "pak_shui_west", dtToNext: 3 },
         { stationId: "nam_wai", dtToNext: 2 },
         { stationId: "or_man_tin", dtToNext: 2 },
@@ -964,13 +964,13 @@ window.SMS_NETWORK = {
         [65, 570]
       ],
       stops: [
-        { stationId: "deer_lake_east", dtToNext: 2 },
-        { stationId: "deer_lake", dtToNext: 3 },
+        { stationId: "deer_lake_east", dtToNext: 3 },
+        { stationId: "deer_lake", dtToNext: 2 },
         { stationId: "exhibition_centre", dtToNext: 3 },
         { stationId: "fu_king", dtToNext: 2 },
-        { stationId: "chung_muk", dtToNext: 2 },
+        { stationId: "chung_muk", dtToNext: 4 },
         { stationId: "lok_yiu", dtToNext: 2 },
-        { stationId: "mei_foo_wong", dtToNext: 3 },
+        { stationId: "mei_foo_wong", dtToNext: 4 },
         { stationId: "wong_hom", dtToNext: 0 }
       ]
     },
@@ -1003,12 +1003,12 @@ window.SMS_NETWORK = {
         [900, 835]
       ],
       stops: [
-        { stationId: "airport", dtToNext: 6 },
+        { stationId: "airport", dtToNext: 8 },
         { stationId: "deer_lake", dtToNext: 4 },
         { stationId: "chung_muk", dtToNext: 2 },
         { stationId: "pak_shui", dtToNext: 2 },
-        { stationId: "pak_shui_west", dtToNext: 4 },
-        { stationId: "shan_yip", dtToNext: 7, farGap: true },
+        { stationId: "pak_shui_west", dtToNext: 5 },
+        { stationId: "shan_yip", dtToNext: 9, farGap: true },
         { stationId: "shue_wan", dtToNext: 3 },
         { stationId: "sports_park", dtToNext: 0 }
       ]
@@ -1020,14 +1020,14 @@ window.SMS_NETWORK = {
     { stationId: "pak_shui", from: "2", to: "A", walkMin: 1, crossPlatform: true },
     { stationId: "pak_shui_west", from: "2", to: "A", walkMin: 1, crossPlatform: true },
     { stationId: "shan_yip", from: "2", to: "A", walkMin: 1, crossPlatform: true },
-    { stationId: "deer_lake", from: "2", to: "4", walkMin: 3, crossPlatform: false },
-    { stationId: "deer_lake", from: "A", to: "4", walkMin: 3, crossPlatform: false },
-    { stationId: "chung_muk", from: "2", to: "4", walkMin: 2, crossPlatform: false },
-    { stationId: "chung_muk", from: "A", to: "4", walkMin: 3, crossPlatform: false },
-    { stationId: "pak_shui_west", from: "2", to: "3", walkMin: 3, crossPlatform: false },
-    { stationId: "pak_shui_west", from: "A", to: "3", walkMin: 3, crossPlatform: false },
-    { stationId: "nam_wai", from: "1", to: "3", walkMin: 2, crossPlatform: false },
-    { stationId: "mei_foo_wong", from: "1", to: "4", walkMin: 2, crossPlatform: false },
+    { stationId: "deer_lake", from: "2", to: "4", walkMin: 4, crossPlatform: false },
+    { stationId: "deer_lake", from: "A", to: "4", walkMin: 4, crossPlatform: false },
+    { stationId: "chung_muk", from: "2", to: "4", walkMin: 5, crossPlatform: false },
+    { stationId: "chung_muk", from: "A", to: "4", walkMin: 5, crossPlatform: false },
+    { stationId: "pak_shui_west", from: "2", to: "3", walkMin: 4, crossPlatform: false },
+    { stationId: "pak_shui_west", from: "A", to: "3", walkMin: 4, crossPlatform: false },
+    { stationId: "nam_wai", from: "1", to: "3", walkMin: 3, crossPlatform: false },
+    { stationId: "mei_foo_wong", from: "1", to: "4", walkMin: 6, crossPlatform: false },
     { stationId: "wong_hom", from: "3", to: "4", walkMin: 2, crossPlatform: false }
   ],
   geo: {
