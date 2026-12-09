@@ -69,6 +69,15 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition: bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.keyboard-open .map-planner-bar {
+  bottom: 10px;
+}
+
+html.keyboard-open .map-search-suggestions {
+  max-height: min(170px, calc(100dvh - 180px - env(safe-area-inset-top)));
 }
 
 .map-planner-card {

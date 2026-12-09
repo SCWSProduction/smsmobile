@@ -486,7 +486,7 @@
     cloneSvg.removeAttribute("class");
     const vp = cloneSvg.querySelector("#mapViewport");
     if (vp) vp.removeAttribute("transform");
-    cloneSvg.querySelectorAll(".current-station-pulse, .origin-station-pulse").forEach((el) => el.remove());
+    cloneSvg.querySelectorAll(".station-halo-ring, .current-station-pulse, .origin-station-pulse").forEach((el) => el.remove());
     cloneSvg.querySelectorAll(".map-landmass").forEach((el) => el.removeAttribute("class"));
 
     const styleEl = document.createElementNS("http://www.w3.org/2000/svg", "style");
@@ -522,29 +522,62 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      canvas.toBlob(async (pngBlob) => {
-        if (!pngBlob) {
-          if (core) core.showToast(core.t("mapExportFailed"));
-          return;
-        }
-        try {
-          const file = new File([pngBlob], "sms-mobile-map.png", { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-            await navigator.share({ files: [file], title: "SMS Mobile" });
-            return;
+      let pngDataUrl = "";
+      try {
+        pngDataUrl = canvas.toDataURL("image/png");
+      } catch (_) {}
+
+      canvas.toBlob((pngBlob) => {
+        const modal = document.getElementById("mapExportModal");
+        const prevImg = document.getElementById("mapExportPreviewImg");
+        const shareBtn = document.getElementById("mapExportShareBtn");
+        const dlBtn = document.getElementById("mapExportDlBtn");
+
+        if (modal && prevImg && (pngDataUrl || pngBlob)) {
+          const previewSrc = pngDataUrl || URL.createObjectURL(pngBlob);
+          prevImg.src = previewSrc;
+
+          if (shareBtn) {
+            shareBtn.onclick = async () => {
+              if (!pngBlob) return;
+              try {
+                const file = new File([pngBlob], "sms-mobile-map.png", { type: "image/png" });
+                if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                  await navigator.share({ files: [file], title: "SMS Mobile" });
+                  return;
+                }
+              } catch (err) {
+                if (err && err.name === "AbortError") return;
+              }
+              if (dlBtn) dlBtn.click();
+            };
           }
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
+
+          if (dlBtn) {
+            dlBtn.onclick = () => {
+              const href = pngDataUrl || URL.createObjectURL(pngBlob);
+              const a = document.createElement("a");
+              a.href = href;
+              a.download = "sms-mobile-map.png";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              if (!pngDataUrl) setTimeout(() => URL.revokeObjectURL(href), 1500);
+              if (core) core.showToast(core.state.lang === "zh" ? "已下載路綫圖 PNG" : "Map PNG downloaded");
+            };
+          }
+
+          if (modal._closeTimer) {
+            clearTimeout(modal._closeTimer);
+            modal._closeTimer = null;
+          }
+          modal.classList.remove("closing");
+          modal.classList.add("modal-compact");
+          modal.classList.remove("hidden");
+          root.SMS_MAIN?.syncBodyScrollLock?.();
+        } else if (core) {
+          core.showToast(core.t("mapExportFailed"));
         }
-        const dlUrl = URL.createObjectURL(pngBlob);
-        const a = document.createElement("a");
-        a.href = dlUrl;
-        a.download = "sms-mobile-map.png";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
-        if (core) core.showToast(core.state.lang === "zh" ? "已下載路綫圖 PNG" : "Map PNG downloaded");
       }, "image/png");
     };
     img.src = dataUrl;

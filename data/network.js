@@ -159,9 +159,26 @@ window.SMS_NETWORK = {
       ],
       landmarkIcon: null,
       exits: {
-        zh: ["A 柏田邨及商場", "B 鹿湖路東段及柏田公園"],
-        en: ["A Pak Tin Estate & Mall", "B Deer Lake Road East & Pak Tin Park"]
+        zh: [
+          "A 柏田邨 · 柏田廣場 · 青林苑 · 榮安村",
+          "B1 公共運輸交匯處 · 虹景海岸 · 彩虹匯",
+          "B2 公共運輸交匯處 · 虹景海岸 · 彩虹匯"
+        ],
+        en: [
+          "A Pak Tin Estate · Pak Tin Plaza · Ching Lam Court · Wing On Village",
+          "B1 Public Transport Interchange · Rainbow View · Rainbow Mall",
+          "B2 Public Transport Interchange · Rainbow View · Rainbow Mall"
+        ]
       },
+      exitNote: {
+        zh: "B1、B2 直達閘機且相鄰：建議入站用 B2，出站用 B1",
+        en: "B1 & B2 lead directly to fare gates side-by-side: B2 recommended for entry, B1 for exit"
+      },
+      exitDetails: [
+        { code: "A", lift: true, escalator: true, mall: false, placesZh: ["柏田邨", "柏田廣場", "青林苑", "榮安村"], placesEn: ["Pak Tin Estate", "Pak Tin Plaza", "Ching Lam Court", "Wing On Village"] },
+        { code: "B1", lift: false, escalator: false, mall: false, placesZh: ["公共運輸交匯處", "虹景海岸", "彩虹匯"], placesEn: ["Public Transport Interchange", "Rainbow View", "Rainbow Mall"] },
+        { code: "B2", lift: false, escalator: false, mall: false, placesZh: ["公共運輸交匯處", "虹景海岸", "彩虹匯"], placesEn: ["Public Transport Interchange", "Rainbow View", "Rainbow Mall"] }
+      ],
       facilities: {
         zh: ["升降機", "客務中心"],
         en: ["Lifts", "Customer Service"]
@@ -191,9 +208,25 @@ window.SMS_NETWORK = {
       ],
       landmarkIcon: null,
       exits: {
-        zh: ["A 富景廣場及轉車站", "B1 富景邨富欣樓", "B2 富景小學"],
-        en: ["A Fu King Plaza & Interchange", "B1 Fu Yan House, Fu King Estate", "B2 Fu King Primary School"]
+        zh: [
+          "A 富景廣場/巴士總站 · 富平樓/富安樓 · 伍梓洋紀念小學 · 八水醫院歷屆總理子揚紀念中學",
+          "B 眺日居 · 眺日居停車場 · 華麗街",
+          "C 富明樓/富康樓 · 富麗苑 · 富華邨",
+          "D 富欣樓/富強樓 · 富景邨社區會堂 · 富景街市 · 富盈邨"
+        ],
+        en: [
+          "A Fu King Plaza / Bus Terminus · Fu Ping / Fu On House · Ng Tsz Yeung Memorial Primary School",
+          "B The Sunshine Block · The Sunshine Block Car Park · Wah Lai Street",
+          "C Fu Ming / Fu Hong House · Fu Lai Court · Fu Wah Estate",
+          "D Fu Yan / Fu Keung House · Fu King Community Hall · Fu King Market · Fu Ying Estate"
+        ]
       },
+      exitDetails: [
+        { code: "A", lift: true, escalator: true, mall: false, placesZh: ["富景廣場/巴士總站", "富平樓/富安樓", "伍梓洋紀念小學", "八水醫院歷屆總理子揚紀念中學"], placesEn: ["Fu King Plaza / Bus Terminus", "Fu Ping / Fu On House", "Ng Tsz Yeung Memorial Primary", "Pak Shui Hospital Tsz Yeung College"] },
+        { code: "B", lift: true, escalator: false, mall: false, placesZh: ["眺日居", "眺日居停車場", "華麗街"], placesEn: ["The Sunshine Block", "The Sunshine Block Car Park", "Wah Lai Street"] },
+        { code: "C", lift: true, escalator: true, mall: false, placesZh: ["富明樓/富康樓", "富麗苑", "富華邨"], placesEn: ["Fu Ming / Fu Hong House", "Fu Lai Court", "Fu Wah Estate"] },
+        { code: "D", lift: true, escalator: false, mall: false, placesZh: ["富欣樓/富強樓", "富景邨社區會堂", "富景街市", "富盈邨"], placesEn: ["Fu Yan / Fu Keung House", "Fu King Community Hall", "Fu King Market", "Fu Ying Estate"] }
+      ],
       facilities: {
         zh: ["升降機", "客務中心"],
         en: ["Lifts", "Customer Service"]
@@ -226,9 +259,56 @@ window.SMS_NETWORK = {
       ],
       landmarkIcon: "ferry",
       exits: {
-        zh: ["A1 中木渡輪碼頭", "A2 海港客運大樓", "B 金都會大廈及市中心", "C 中木公共運輸交匯處", "D 中木海濱長廊"],
-        en: ["A1 Chung Muk Ferry Pier", "A2 Harbour Ferry Terminal", "B Metropolis Mansion & Town Centre", "C Chung Muk PTI", "D Chung Muk Waterfront"]
+        zh: [
+          "A1 豐堤海灣一期商場",
+          "A2 豐堤海灣二期商場 · 中木公園",
+          "B 中木碼頭 · 富德中心 · 中木消防局 · 新中木花園 · 中木坊 · 貨運轉運中心 · 金都會大廈",
+          "C 巴士總站 · 中木路南",
+          "D1 富華路",
+          "D2 國貿中心大廈 · 中木廣場 · 中木商貿大廈 · MW Tower",
+          "E 中木廣場 · 國貿中心大廈 · MW Tower",
+          "F1 豐堤海灣二期商場 · 港灣匯 · 中木公園",
+          "F2 豐堤海灣一期商場",
+          "F3 豐堤海灣一期商場",
+          "H1 中木商貿區",
+          "H2 中木商貿區 · 達豐中心 · 中木工業邨",
+          "H3 松木中心 · 創富商業廣場 · MW Tower"
+        ],
+        en: [
+          "A1 Midwood Heights Mall 1",
+          "A2 Midwood Heights Mall 2 · Chung Muk Park",
+          "B Chung Muk Ferry · Fu Tak Centre · Fire Station · Sun Chung Muk Gardens · Chung Muk Galleria · Transformation Centre · Metropolis Mansion",
+          "C Bus Terminus · Chung Muk Road South",
+          "D1 Fu Wah Road",
+          "D2 NFC Tower · Chung Muk Plaza · Chung Muk Commercial Mansion · MW Tower",
+          "E Chung Muk Plaza · NFC Tower · MW Tower",
+          "F1 Midwood Heights Mall 2 · Harbour Chung Muk · Chung Muk Park",
+          "F2 Midwood Heights Mall 1",
+          "F3 Midwood Heights Mall 1",
+          "H1 Chung Muk Business Area",
+          "H2 Chung Muk Business Area · Prosperity Plaza · Chung Muk Industrial Estate",
+          "H3 Pine Centre · Wealth Commerce Plaza · MW Tower"
+        ]
       },
+      exitNote: {
+        zh: "A–D 出口近八水綫；E–H 出口近海濱綫（G 出口暫未開放）",
+        en: "Exits A–D near Pak Shui Line; Exits E–H near Waterfront Line (Exit G not yet open)"
+      },
+      exitDetails: [
+        { code: "A1", lift: false, escalator: true, mall: true, placesZh: ["豐堤海灣一期商場"], placesEn: ["Midwood Heights Mall 1"] },
+        { code: "A2", lift: false, escalator: false, mall: true, placesZh: ["豐堤海灣二期商場", "中木公園"], placesEn: ["Midwood Heights Mall 2", "Chung Muk Park"] },
+        { code: "B", lift: true, escalator: true, mall: false, placesZh: ["中木碼頭", "富德中心", "中木消防局", "新中木花園", "中木坊", "貨運轉運中心", "金都會大廈"], placesEn: ["Chung Muk Ferry", "Fu Tak Centre", "Chung Muk Fire Station", "Sun Chung Muk Gardens", "Chung Muk Galleria", "Transformation Centre", "Metropolis Mansion"] },
+        { code: "C", lift: true, escalator: false, mall: false, placesZh: ["巴士總站", "中木路南"], placesEn: ["Bus Terminus", "Chung Muk Road South"] },
+        { code: "D1", lift: true, escalator: true, mall: true, placesZh: ["富華路"], placesEn: ["Fu Wah Road"] },
+        { code: "D2", lift: false, escalator: true, mall: true, placesZh: ["國貿中心大廈", "中木廣場", "中木商貿大廈", "MW Tower"], placesEn: ["NFC Tower", "Chung Muk Plaza", "Chung Muk Commercial Mansion", "MW Tower"] },
+        { code: "E", lift: true, escalator: true, mall: true, placesZh: ["中木廣場", "國貿中心大廈", "MW Tower"], placesEn: ["Chung Muk Plaza", "NFC Tower", "MW Tower"] },
+        { code: "F1", lift: false, escalator: true, mall: true, placesZh: ["豐堤海灣二期商場", "港灣匯", "中木公園"], placesEn: ["Midwood Heights Mall 2", "Harbour Chung Muk", "Chung Muk Park"] },
+        { code: "F2", lift: false, escalator: false, mall: true, placesZh: ["豐堤海灣一期商場"], placesEn: ["Midwood Heights Mall 1"] },
+        { code: "F3", lift: false, escalator: false, mall: true, placesZh: ["豐堤海灣一期商場"], placesEn: ["Midwood Heights Mall 1"] },
+        { code: "H1", lift: false, escalator: false, mall: false, placesZh: ["中木商貿區"], placesEn: ["Chung Muk Business Area"] },
+        { code: "H2", lift: true, escalator: false, mall: false, placesZh: ["中木商貿區", "達豐中心", "中木工業邨"], placesEn: ["Chung Muk Business Area", "Prosperity Plaza", "Chung Muk Industrial Estate"] },
+        { code: "H3", lift: false, escalator: true, mall: false, placesZh: ["松木中心", "創富商業廣場", "MW Tower"], placesEn: ["Pine Centre", "Wealth Commerce Plaza", "MW Tower"] }
+      ],
       facilities: {
         zh: ["升降機", "洗手間", "客務中心", "渡輪接駁通道", "機場快綫預辦登機"],
         en: ["Lifts", "Toilets", "Customer Service", "Ferry Pier Link", "In-town Check-in"]
@@ -261,9 +341,40 @@ window.SMS_NETWORK = {
       ],
       landmarkIcon: null,
       exits: {
-        zh: ["A 八水市中心及市政大廈", "B1 八水站廣場", "B2 八水街市"],
-        en: ["A Pak Shui Town Centre & Municipal Building", "B1 Pak Shui Station Plaza", "B2 Pak Shui Market"]
+        zh: [
+          "A1 八水路",
+          "A2 公共運輸交匯處",
+          "A3 八水新城迎海 · 八水中央公園",
+          "B 八水市政大廈 · 樂和邨 · 明福花園 · 八水匯 · 東映灣",
+          "C 樂和邨",
+          "D 翠田邨 · 翠田廣場 · 翠田巴士總站",
+          "E1 樂和商塲 · 中木灣花園",
+          "E2 激安殿堂 Don Don Donki",
+          "F 翠田社區會堂 · 翠田邨 · 八水中心"
+        ],
+        en: [
+          "A1 Pak Shui Road",
+          "A2 Public Transport Interchange",
+          "A3 Pak Shui New Town · Pak Shui Central Park",
+          "B Pak Shui Municipal Building · Lok Wo Estate · Ming Fook Garden · Pak Shui Mall · PARK 8",
+          "C Lok Wo Estate",
+          "D Tsui Tin Estate · Tsui Tin Plaza · Tsui Tin Bus Terminus",
+          "E1 Lok Woo Commercial Centre · Woody Garden",
+          "E2 Don Don Donki",
+          "F Tsui Tin Community Hall · Tsui Tin Estate · Pak Shui Centre"
+        ]
       },
+      exitDetails: [
+        { code: "A1", lift: true, escalator: true, mall: false, placesZh: ["八水路"], placesEn: ["Pak Shui Road"] },
+        { code: "A2", lift: true, escalator: true, mall: false, placesZh: ["公共運輸交匯處"], placesEn: ["Public Transport Interchange"] },
+        { code: "A3", lift: false, escalator: true, mall: true, placesZh: ["八水新城迎海", "八水中央公園"], placesEn: ["Pak Shui New Town", "Pak Shui Central Park"] },
+        { code: "B", lift: true, escalator: true, mall: false, placesZh: ["八水市政大廈", "樂和邨", "明福花園", "八水匯", "東映灣 PARK 8"], placesEn: ["Pak Shui Municipal Building", "Lok Wo Estate", "Ming Fook Garden", "Pak Shui Mall", "PARK 8"] },
+        { code: "C", lift: true, escalator: true, mall: false, placesZh: ["樂和邨"], placesEn: ["Lok Wo Estate"] },
+        { code: "D", lift: true, escalator: true, mall: false, placesZh: ["翠田邨", "翠田廣場", "翠田巴士總站"], placesEn: ["Tsui Tin Estate", "Tsui Tin Plaza", "Tsui Tin Bus Terminus"] },
+        { code: "E1", lift: false, escalator: true, mall: false, placesZh: ["樂和商塲", "中木灣花園"], placesEn: ["Lok Woo Commercial Centre", "Woody Garden"] },
+        { code: "E2", lift: false, escalator: false, mall: false, placesZh: ["激安殿堂 Don Don Donki"], placesEn: ["Don Don Donki"] },
+        { code: "F", lift: true, escalator: false, mall: false, placesZh: ["翠田社區會堂", "翠田邨", "八水中心"], placesEn: ["Tsui Tin Community Hall", "Tsui Tin Estate", "Pak Shui Centre"] }
+      ],
       facilities: {
         zh: ["升降機", "洗手間", "客務中心", "機場快綫預辦登機"],
         en: ["Lifts", "Toilets", "Customer Service", "In-town Check-in"]
@@ -296,9 +407,40 @@ window.SMS_NETWORK = {
       ],
       landmarkIcon: null,
       exits: {
-        zh: ["A1 八水博覽館主場館", "A2 博覽館西翼入口", "B 八水貿易廣場", "C1 灝和路及醫院西門", "C2 八水西公園"],
-        en: ["A1 AcquaVista Expo Main Hall", "A2 Expo West Wing", "B Pak Shui Trade Square", "C1 Ho Wo Road & Hospital West", "C2 Pak Shui West Park"]
+        zh: [
+          "A 八水貿易廣場一期 · 八水大會堂 · 八水公共圖書館 · 八水文娛公園",
+          "B1 運輸署大樓 · 聖愛堂聖愛德華書院（八水西） · 吝嗇園主辦可靠中學 · 八水官立小學 · 上門鐵十字會雅杜福小學 · 八水中央公園",
+          "B2 稅務局大樓 · 八水郵政局 · 明德花園",
+          "C 八水醫院 · 八水碼頭巴士總站 · 東田苑",
+          "D 八水貿易廣場二期 · 八水花園",
+          "E 灝和路",
+          "F 八水政府合署 · 八水法院",
+          "G1 灝廉路 · 八水博覽館 AcquaVista-Expo",
+          "G2 綠竹花園 · 八水運動場 · 八水警署"
+        ],
+        en: [
+          "A Pak Shui Trade Square Phase 1 · Pak Shui Town Hall · Public Library · Cultural Park",
+          "B1 Transport Dept Tower · St. Edward's College (PSW) · Ho Kau Secondary · Pak Shui Gov. Primary · Central Park",
+          "B2 Inland Revenue Tower · Pak Shui Post Office · Ming Tak Garden",
+          "C Pak Shui Hospital · Pak Shui Pier Bus Terminus · Tung Tin Court",
+          "D Pak Shui Trade Square Phase 2 · Pak Shui Garden",
+          "E Ho Wo Road",
+          "F Pak Shui Government Offices · Pak Shui Law Courts",
+          "G1 Ho Lim Road · AcquaVista-Expo",
+          "G2 Luk Chuk Fa Yuen · Pak Shui Sports Ground · Police Station"
+        ]
       },
+      exitDetails: [
+        { code: "A", lift: true, escalator: true, mall: false, placesZh: ["八水貿易廣場一期", "八水大會堂", "八水公共圖書館", "八水文娛公園"], placesEn: ["Pak Shui Trade Square Phase 1", "Pak Shui Town Hall", "Pak Shui Public Library", "Pak Shui Cultural Park"] },
+        { code: "B1", lift: true, escalator: false, mall: false, placesZh: ["運輸署大樓", "聖愛堂聖愛德華書院（八水西）", "吝嗇園主辦可靠中學", "八水官立小學", "上門鐵十字會雅杜福小學", "八水中央公園"], placesEn: ["Transport Dept Tower", "St. Edward's College (PSW)", "Ho Kau Secondary School", "Pak Shui Gov. Primary", "Iron Cross Primary School", "Pak Shui Central Park"] },
+        { code: "B2", lift: true, escalator: false, mall: false, placesZh: ["稅務局大樓", "八水郵政局", "明德花園"], placesEn: ["Inland Revenue Tower", "Pak Shui Post Office", "Ming Tak Garden"] },
+        { code: "C", lift: false, escalator: true, mall: false, placesZh: ["八水醫院", "八水碼頭巴士總站", "東田苑"], placesEn: ["Pak Shui Hospital", "Pak Shui Pier Bus Terminus", "Tung Tin Court"] },
+        { code: "D", lift: false, escalator: false, mall: true, placesZh: ["八水貿易廣場二期", "八水花園"], placesEn: ["Pak Shui Trade Square Phase 2", "Pak Shui Garden"] },
+        { code: "E", lift: false, escalator: true, mall: false, placesZh: ["灝和路"], placesEn: ["Ho Wo Road"] },
+        { code: "F", lift: true, escalator: true, mall: false, placesZh: ["八水政府合署", "八水法院"], placesEn: ["Pak Shui Government Offices", "Pak Shui Law Courts"] },
+        { code: "G1", lift: false, escalator: false, mall: false, placesZh: ["灝廉路", "八水博覽館 AcquaVista-Expo"], placesEn: ["Ho Lim Road", "AcquaVista-Expo"] },
+        { code: "G2", lift: false, escalator: true, mall: false, placesZh: ["綠竹花園", "八水運動場", "八水警署"], placesEn: ["Luk Chuk Fa Yuen", "Pak Shui Sports Ground", "Pak Shui Police Station"] }
+      ],
       facilities: {
         zh: ["升降機", "洗手間", "客務中心", "行李寄存"],
         en: ["Lifts", "Toilets", "Customer Service", "Left Luggage"]

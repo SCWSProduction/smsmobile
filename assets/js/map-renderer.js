@@ -468,7 +468,8 @@
             fill: "rgba(74, 118, 184, 0.16)",
             stroke: "rgba(74, 118, 184, 0.72)",
             "stroke-width": 1.5,
-            "pointer-events": "none"
+            "pointer-events": "none",
+            class: "station-halo-ring"
           })
         );
         g.appendChild(
@@ -477,7 +478,8 @@
             cy: st.y,
             r: 17,
             fill: "rgba(74, 118, 184, 0.22)",
-            "pointer-events": "none"
+            "pointer-events": "none",
+            class: "station-halo-ring"
           })
         );
         g.appendChild(
@@ -499,7 +501,8 @@
             cy: st.y,
             r: 26,
             fill: "rgba(190, 45, 55, 0.2)",
-            "pointer-events": "none"
+            "pointer-events": "none",
+            class: "station-halo-ring"
           })
         );
         g.appendChild(
@@ -508,7 +511,8 @@
             cy: st.y,
             r: 16,
             fill: "rgba(190, 45, 55, 0.4)",
-            "pointer-events": "none"
+            "pointer-events": "none",
+            class: "station-halo-ring"
           })
         );
         g.appendChild(

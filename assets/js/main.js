@@ -942,18 +942,39 @@
   }
 
   function initMobileKeyboardViewport() {
-    if (!window.visualViewport) return;
-    const vv = window.visualViewport;
+    function isTextInput(el) {
+      if (!el) return false;
+      if (el.tagName === "TEXTAREA") return true;
+      if (el.tagName === "INPUT") {
+        const t = (el.type || "text").toLowerCase();
+        return !["checkbox", "radio", "range", "button", "submit", "reset", "color"].includes(t);
+      }
+      return false;
+    }
+
     const syncViewport = () => {
-      const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       const ae = document.activeElement;
-      const isInput = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
-      document.documentElement.classList.toggle("keyboard-open", Boolean(kbHeight > 100 && isInput));
+      const focused = isTextInput(ae);
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        document.documentElement.classList.toggle("keyboard-open", Boolean(focused && (kbHeight > 80 || window.innerWidth <= 520)));
+      } else {
+        document.documentElement.classList.toggle("keyboard-open", focused);
+      }
     };
-    vv.addEventListener("resize", syncViewport);
-    vv.addEventListener("scroll", syncViewport);
-    document.addEventListener("focusin", () => setTimeout(syncViewport, 50));
-    document.addEventListener("focusout", () => setTimeout(syncViewport, 80));
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewport);
+      window.visualViewport.addEventListener("scroll", syncViewport);
+    }
+    document.addEventListener("focusin", (e) => {
+      if (isTextInput(e.target)) {
+        document.documentElement.classList.add("keyboard-open");
+      }
+      setTimeout(syncViewport, 60);
+    });
+    document.addEventListener("focusout", () => setTimeout(syncViewport, 90));
   }
 
   function dismissSplash() {

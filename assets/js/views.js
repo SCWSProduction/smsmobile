@@ -1756,16 +1756,53 @@
     }
     const facChecklistHtml = facPresent.join("") + facAbsent.join("");
 
-    // Build Exits List
-    const rawExits = st.exits[c.state.lang] || [];
-    const exitsRowsHtml = rawExits
-      .map((ex) => {
-        const m = String(ex).match(/^([A-Z]\d*)\s+(.*)$/);
-        const code = m ? m[1] : "•";
-        const desc = m ? m[2] : ex;
-        return `<div class="exit-row"><span class="exit-badge">${esc(code)}</span><span>${esc(desc)}</span></div>`;
-      })
-      .join("");
+    // Build Exits List (supports rich exitDetails with lift/escalator/mall tags + secondary landmarks)
+    const exitNoteHtml =
+      st.exitNote && st.exitNote[c.state.lang]
+        ? `<div class="exit-note-banner">${esc(st.exitNote[c.state.lang])}</div>`
+        : "";
+    let exitsRowsHtml = "";
+    if (Array.isArray(st.exitDetails) && st.exitDetails.length > 0) {
+      const liftLbl = c.state.lang === "zh" ? "升降機" : "Lift";
+      const escLbl = c.state.lang === "zh" ? "電梯" : "Esc";
+      const mallLbl = c.state.lang === "zh" ? "商場" : "Mall";
+      exitsRowsHtml =
+        exitNoteHtml +
+        st.exitDetails
+          .map((ex) => {
+            const places = c.state.lang === "zh" ? ex.placesZh : ex.placesEn;
+            const mainName = (places && places[0]) || "";
+            const subPlaces = places && places.length > 1 ? places.slice(1).join(" · ") : "";
+            const tags = [];
+            if (ex.mall) tags.push(`<span class="exit-tag mall">${mallLbl}</span>`);
+            if (ex.lift) tags.push(`<span class="exit-tag">${liftLbl}</span>`);
+            if (ex.escalator) tags.push(`<span class="exit-tag">${escLbl}</span>`);
+            return `
+              <div class="exit-row">
+                <span class="exit-badge">${esc(ex.code)}</span>
+                <div class="exit-info-col">
+                  <div class="exit-main-row">
+                    <span class="exit-main-name">${esc(mainName)}</span>
+                    ${tags.length ? `<span class="exit-tags">${tags.join("")}</span>` : ""}
+                  </div>
+                  ${subPlaces ? `<div class="exit-sub-places">${esc(subPlaces)}</div>` : ""}
+                </div>
+              </div>`;
+          })
+          .join("");
+    } else {
+      const rawExits = st.exits[c.state.lang] || [];
+      exitsRowsHtml =
+        exitNoteHtml +
+        rawExits
+          .map((ex) => {
+            const m = String(ex).match(/^([A-Z]\d*)\s+(.*)$/);
+            const code = m ? m[1] : "•";
+            const desc = m ? m[2] : ex;
+            return `<div class="exit-row"><span class="exit-badge">${esc(code)}</span><span>${esc(desc)}</span></div>`;
+          })
+          .join("");
+    }
 
     // Build Parody Shops List
     const allShops = st.shopList || [];

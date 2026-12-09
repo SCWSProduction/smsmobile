@@ -8,7 +8,7 @@
   "theme_color": "#eef2f7",
   "icons": [
     {
-      "src": "assets/SMSLogo.png",
+      "src": "assets/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

@@ -19,18 +19,18 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="manifest" href="manifest.webmanifest?v=20261209b" />
-  <link rel="icon" type="image/png" href="assets/SMSLogo.png" />
-  <link rel="apple-touch-icon" href="assets/SMSLogo.png" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261209c" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SMS Mobile" />
   <link rel="preload" href="assets/fonts/sms-calligraphy-subset.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&family=Outfit:wght@700;800&family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/base.css?v=20261209b" />
-  <link rel="stylesheet" href="assets/css/views.css?v=20261209a" />
-  <link rel="stylesheet" href="assets/css/map.css?v=20261207r" />
+  <link rel="stylesheet" href="assets/css/base.css?v=20261209c" />
+  <link rel="stylesheet" href="assets/css/views.css?v=20261209b" />
+  <link rel="stylesheet" href="assets/css/map.css?v=20261209a" />
   <link rel="stylesheet" href="assets/css/nav.css?v=20261207h" />
 </head>
 <body>
@@ -380,16 +380,35 @@
         <div id="locModalBody" class="modal-body"></div>
       </div>
     </div>
+
+    <!-- Map PNG Export Preview Modal -->
+    <div id="mapExportModal" class="modal modal-compact hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 data-i18n="shareMapPng">分享路綫圖 (PNG)</h2>
+          <button class="glass-circle-btn sm" type="button" data-close-modal="1" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <img id="mapExportPreviewImg" class="map-export-preview" alt="Map PNG" />
+          <div class="map-export-hint" data-i18n="longPressSaveHint">如無法直接分享，亦可長按上方圖片儲存</div>
+          <div class="detail-actions" style="margin-top:0;">
+            <button id="mapExportDlBtn" class="secondary-btn" type="button" data-i18n="downloadImgBtn">下載 PNG</button>
+            <button id="mapExportShareBtn" class="primary-btn" type="button" data-i18n="shareImgBtn">分享圖片</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script charset="UTF-8" src="data/network.js?v=20261209c"></script>
-  <script charset="UTF-8" src="data/fares.js?v=20261209a"></script>
-  <script charset="UTF-8" src="assets/js/core.js?v=20261209c"></script>
+  <script charset="UTF-8" src="data/network.js?v=20261209d"></script>
+  <script charset="UTF-8" src="data/fares.js?v=20261209b"></script>
+  <script charset="UTF-8" src="assets/js/core.js?v=20261209d"></script>
   <script charset="UTF-8" src="assets/js/eta.js?v=20261207d"></script>
   <script charset="UTF-8" src="assets/js/router.js?v=20261209b"></script>
-  <script charset="UTF-8" src="assets/js/map-renderer.js?v=20261209a"></script>
-  <script charset="UTF-8" src="assets/js/map.js?v=20261209b"></script>
-  <script charset="UTF-8" src="assets/js/views.js?v=20261209c"></script>
-  <script charset="UTF-8" src="assets/js/main.js?v=20261209b"></script>
+  <script charset="UTF-8" src="assets/js/map-renderer.js?v=20261209b"></script>
+  <script charset="UTF-8" src="assets/js/map.js?v=20261209d"></script>
+  <script charset="UTF-8" src="assets/js/views.js?v=20261209d"></script>
+  <script charset="UTF-8" src="assets/js/main.js?v=20261209c"></script>
 </body>
 </html>

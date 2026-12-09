@@ -57,15 +57,17 @@ window.SMS_FARES = (function () {
 
     let usd = (ZONE_FARE_USD[z1] && ZONE_FARE_USD[z1][z2]) || 1.5;
 
-    // Urban First-Class Express 3x surcharge when using Line A along the 4-track corridor (excluding Airport trips)
+    // Urban First-Class Express 3x surcharge applies ONLY to the Line A segment along the 4-track corridor (excluding Airport trips)
     if (z1 !== "A" && z2 !== "A") {
-      const usesQuadExpress = legs.some((leg) => {
-        if (leg.lineId !== "A") return false;
+      for (const leg of legs) {
+        if (leg.lineId !== "A") continue;
         const quadCount = (leg.stopIds || []).filter((id) => QUAD_STATIONS.has(id)).length;
-        return quadCount >= 2;
-      });
-      if (usesQuadExpress) {
-        usd *= 3;
+        if (quadCount >= 2) {
+          const lz1 = getZone(leg.from);
+          const lz2 = getZone(leg.to);
+          const legUsd = (ZONE_FARE_USD[lz1] && ZONE_FARE_USD[lz1][lz2]) || 1.5;
+          usd += legUsd * 2;
+        }
       }
     }
 
