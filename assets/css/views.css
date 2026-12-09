@@ -1042,32 +1042,33 @@
   font-weight: 800;
   line-height: 1;
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  white-space: nowrap;
   flex-shrink: 0;
   box-sizing: border-box;
 }
 
-.exit-badge .exit-letter,
-.exit-badge .exit-num {
-  display: block;
-  line-height: 0.9;
+.exit-badge.has-num {
+  align-items: baseline;
+  padding-top: 6px;
 }
 
-.exit-badge.has-num {
-  gap: 1.5px;
-  padding-top: 1px;
+.exit-badge .exit-letter,
+.exit-badge .exit-num {
+  display: inline;
+  line-height: 1;
 }
 
 .exit-badge.has-num .exit-letter {
-  font-size: 13px;
+  font-size: 15.5px;
 }
 
 .exit-badge.has-num .exit-num {
-  font-size: 9px;
-  opacity: 0.94;
+  font-size: 10px;
+  margin-left: 0.5px;
+  opacity: 0.96;
 }
 
 .exit-badge.sm {
@@ -1075,20 +1076,19 @@
   min-width: 24px;
   height: 24px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .exit-badge.sm.has-num {
-  gap: 1px;
-  padding-top: 1px;
+  padding-top: 5px;
 }
 
 .exit-badge.sm.has-num .exit-letter {
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 
 .exit-badge.sm.has-num .exit-num {
-  font-size: 7.5px;
+  font-size: 8.5px;
 }
 
 .map-sug-exit-row {

@@ -1910,7 +1910,13 @@
           .map((ex) => {
             const places = c.state.lang === "zh" ? ex.placesZh : ex.placesEn;
             const mainName = (places && places[0]) || "";
-            const subPlaces = places && places.length > 1 ? places.slice(1).join(" · ") : "";
+            const subPlacesHtml =
+              places && places.length > 1
+                ? places
+                    .slice(1)
+                    .map((p) => `<span style="display:inline-block;">${esc(p)}</span>`)
+                    .join(" · ")
+                : "";
             const icons = [];
             if (ex.lift) icons.push(`<span class="exit-icon-badge" title="${liftTitle}" aria-label="${liftTitle}">${liftSvg}</span>`);
             if (ex.escalator) icons.push(`<span class="exit-icon-badge" title="${escTitle}" aria-label="${escTitle}">${escSvg}</span>`);
@@ -1922,7 +1928,7 @@
                     <span class="exit-main-name">${esc(mainName)}</span>
                     ${icons.length ? `<span class="exit-tags">${icons.join("")}</span>` : ""}
                   </div>
-                  ${subPlaces ? `<div class="exit-sub-places">${esc(subPlaces)}</div>` : ""}
+                  ${subPlacesHtml ? `<div class="exit-sub-places">${subPlacesHtml}</div>` : ""}
                 </div>
               </div>`;
           })
@@ -2239,11 +2245,27 @@
       }
       sug.innerHTML = items
         .map((item) => {
-          const title = item.placeName || c.stationName(item.station);
           const codesStr = (item.exitCodes || []).join(",");
+          if (!item.placeName) {
+            const serving = c.getLines().filter(
+              (l) =>
+                l.stops.some((x) => x.stationId === item.station.id) ||
+                (l.branch && l.branch.stops.some((x) => x.stationId === item.station.id))
+            );
+            const badgesHtml = serving.map((l) => lineBadgeHtml(l)).join("");
+            return `
+              <div class="nav-sug-item" data-pick-st="${item.station.id}" data-pick-codes="" data-pick-place="">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                  <div style="display:inline-flex;align-items:center;gap:3px;flex-shrink:0;">${badgesHtml}</div>
+                  <span>${esc(c.stationName(item.station))}</span>
+                </div>
+                <span class="station-code-tag">${esc(item.station.code)}</span>
+              </div>
+            `;
+          }
           return `
             <div class="nav-sug-item" data-pick-st="${item.station.id}" data-pick-codes="${esc(codesStr)}" data-pick-place="${esc(item.placeName)}">
-              <div>${esc(title)}</div>
+              <div>${esc(item.placeName)}</div>
             </div>
           `;
         })

@@ -72,12 +72,16 @@
   transition: bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+html.keyboard-open .map-view-wrap {
+  height: var(--vv-h, 100dvh);
+}
+
 html.keyboard-open .map-planner-bar {
-  bottom: 10px;
+  bottom: 8px;
 }
 
 html.keyboard-open .map-search-suggestions {
-  max-height: min(170px, calc(100dvh - 180px - env(safe-area-inset-top)));
+  max-height: min(240px, calc(var(--vv-h, 100dvh) - 155px - env(safe-area-inset-top)));
 }
 
 .map-planner-card {

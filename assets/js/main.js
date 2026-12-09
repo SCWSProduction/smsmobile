@@ -977,7 +977,16 @@
       if (window.visualViewport) {
         const vv = window.visualViewport;
         const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-        document.documentElement.classList.toggle("keyboard-open", Boolean(focused && (kbHeight > 80 || window.innerWidth <= 520)));
+        const kbOpen = Boolean(focused && (kbHeight > 80 || window.innerWidth <= 520));
+        document.documentElement.classList.toggle("keyboard-open", kbOpen);
+        if (kbOpen) {
+          document.documentElement.style.setProperty("--vv-h", `${Math.round(vv.height)}px`);
+          if (core().state.activeTab === "map" && (window.scrollY > 0 || vv.offsetTop > 0)) {
+            window.scrollTo(0, 0);
+          }
+        } else {
+          document.documentElement.style.removeProperty("--vv-h");
+        }
       } else {
         document.documentElement.classList.toggle("keyboard-open", focused);
       }
