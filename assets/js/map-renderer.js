@@ -459,7 +459,7 @@
         style: isUnopened && !o.devMode && !o.allowUnopenedClick ? "pointer-events: none; cursor: default;" : ""
       });
 
-      if (isCurrent) {
+      if (!hasHighlight && isCurrent) {
         g.appendChild(
           svgEl("circle", {
             cx: st.x,
@@ -492,7 +492,7 @@
           })
         );
       }
-      if (isOrigin) {
+      if (!hasHighlight && isOrigin) {
         g.appendChild(
           svgEl("circle", {
             cx: st.x,

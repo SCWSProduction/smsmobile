@@ -18,6 +18,7 @@
   let journeyCloseTimer = null;
   let journeyDepartMode = "now";
   let journeyDepartTimeVal = "";
+  let lastJourneyPairKey = "";
   let lastItineraries = [];
   let lastRenderedNextLineId = null;
   let statusListExpanded = false;
@@ -1284,7 +1285,12 @@
     };
   }
 
-  function openJourneyOverlay(originId, destId, destExitLabel = "") {
+  function resetJourneyDepartTime() {
+    journeyDepartMode = "now";
+    journeyDepartTimeVal = "";
+  }
+
+  function openJourneyOverlay(originId, destId, destExitLabel = "", opts = {}) {
     const c = core();
     mapOriginId = originId;
     mapDestId = destId;
@@ -1295,6 +1301,12 @@
       showSameLocationAlert();
       return;
     }
+
+    const pairKey = `${originId}>${destId}`;
+    if (!opts.keepDepartTime && pairKey !== lastJourneyPairKey) {
+      resetJourneyDepartTime();
+    }
+    lastJourneyPairKey = pairKey;
 
     const overlay = document.getElementById("journeyOverlay");
     const origSt = c.getStation(originId);
@@ -1309,7 +1321,10 @@
     const depNowBtn = document.getElementById("journeyDepartNowBtn");
     const depCustomBtn = document.getElementById("journeyDepartCustomBtn");
     const depInp = document.getElementById("journeyDepartInput");
-    if (depNowBtn) depNowBtn.classList.toggle("active", journeyDepartMode !== "custom");
+    if (depNowBtn) {
+      depNowBtn.classList.toggle("active", journeyDepartMode !== "custom");
+      depNowBtn.textContent = `${c.t("departNow")} (${formatHHMM(c.getNowDate())})`;
+    }
     if (depCustomBtn) depCustomBtn.classList.toggle("active", journeyDepartMode === "custom");
     if (depInp) {
       depInp.classList.toggle("hidden", journeyDepartMode !== "custom");
@@ -1319,8 +1334,38 @@
       }
     }
 
-    const list = router().findRoutes(originId, destId, c.state.passengerType);
-    list.sort((a, b) => a.totalMin - b.totalMin || a.transfers - b.transfers);
+    const rawList = router().findRoutes(originId, destId, c.state.passengerType);
+    rawList.forEach((itin) => {
+      itin._timing = computeItineraryTiming(itin, departDate);
+    });
+    const effTime = (itin) => (itin._timing && itin._timing.inService ? itin._timing.totalMin : itin.totalMin);
+    const isAirportTrip = originId === "airport" || destId === "airport";
+    const QUAD_STATIONS = new Set(["deer_lake", "chung_muk", "pak_shui", "pak_shui_west", "shan_yip"]);
+    const hasNonExpressRoute = rawList.some((r) => !r.legs.some((l) => l.lineId === "A"));
+    const usesUrbanExpress = (itin) => {
+      if (isAirportTrip) return false;
+      const aLegs = itin.legs.filter((l) => l.lineId === "A");
+      if (aLegs.length === 0) return false;
+      if (hasNonExpressRoute) return true;
+      return aLegs.some((leg) => (leg.stopIds || []).filter((id) => QUAD_STATIONS.has(id)).length >= 2);
+    };
+
+    // Unless going to/from Airport, put non-express routes at the top and push Line A express routes to the bottom
+    const normalRoutes = rawList.filter((x) => !usesUrbanExpress(x));
+    const expressRoutes = rawList.filter((x) => usesUrbanExpress(x));
+    normalRoutes.sort((a, b) => effTime(a) - effTime(b) || a.transfers - b.transfers || a.fare - b.fare);
+    expressRoutes.sort((a, b) => effTime(a) - effTime(b) || a.fare - b.fare);
+
+    let list = [];
+    if (normalRoutes.length > 0) {
+      const sugTime = effTime(normalRoutes[0]);
+      normalRoutes.forEach((x, i) => { x._tagType = i === 0 ? "suggested" : "other"; });
+      expressRoutes.forEach((x) => { x._tagType = effTime(x) < sugTime ? "faster" : "other"; });
+      list = [...normalRoutes, ...expressRoutes];
+    } else {
+      expressRoutes.forEach((x, i) => { x._tagType = i === 0 ? "suggested" : "other"; });
+      list = expressRoutes;
+    }
     lastItineraries = list;
 
     const fareBar = document.getElementById("journeyFareBar");
@@ -1362,8 +1407,13 @@
       } else {
         resWrap.innerHTML = list
           .map((itin, idx) => {
-            const label = idx === 0 ? c.t("suggestedRoute") : c.t("otherOptions");
-            const timing = computeItineraryTiming(itin, departDate);
+            const label =
+              itin._tagType === "suggested"
+                ? c.t("suggestedRoute")
+                : itin._tagType === "faster"
+                ? c.t("fasterOption")
+                : c.t("otherOptions");
+            const timing = itin._timing || computeItineraryTiming(itin, departDate);
             itin._timing = timing;
             const walkTotal = itin.legs.reduce((acc, l) => acc + (l.transferFromPrev ? l.transferFromPrev.walkMin : 0), 0);
             const waitEst = timing.inService ? timing.waitMin + Math.max(0, itin.legs.length - 1) * 2 : itin.legs.length * 2;
@@ -1403,9 +1453,9 @@
               : `<span class="journey-oos-pill">${c.t("serviceEnded")} · ${c.t("firstTrainAt")} ${esc(timing.firstTrain)}</span>`;
 
             return `
-              <div class="journey-route-card liquid-card ${idx === 0 ? "suggested" : ""}" data-detail-itin="${idx}">
+              <div class="journey-route-card liquid-card ${itin._tagType === "suggested" ? "suggested" : ""}" data-detail-itin="${idx}">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-                  <div class="journey-section-label" style="margin-bottom:0;">${label} · $${itin.fare.toFixed(1)}</div>
+                  <div class="journey-section-label" style="margin-bottom:0;${itin._tagType === "faster" ? "color:var(--purple);" : ""}">${label} · $${itin.fare.toFixed(1)}</div>
                   ${timeOrOosHtml}
                 </div>
                 <div class="journey-meta-row">
@@ -1538,8 +1588,8 @@
     mapOriginId = "";
     mapDestId = "";
     mapDestExitLabel = "";
-    journeyDepartMode = "now";
-    journeyDepartTimeVal = "";
+    lastJourneyPairKey = "";
+    resetJourneyDepartTime();
     c.state.highlightedItinerary = null;
     syncMapPlannerInputs();
     if (c.state.activeTab === "map") {
@@ -2062,7 +2112,7 @@
     });
     document.getElementById("journeySwapBtn")?.addEventListener("click", () => {
       c.triggerHaptic(10);
-      openJourneyOverlay(mapDestId, mapOriginId, "");
+      openJourneyOverlay(mapDestId, mapOriginId, "", { keepDepartTime: true });
     });
     document.getElementById("journeyFavBtn")?.addEventListener("click", (ev) => {
       if (!mapOriginId || !mapDestId) return;
@@ -2076,25 +2126,25 @@
       c.triggerHaptic(8);
       c.state.passengerType = c.state.passengerType === "adult" ? "concession" : "adult";
       c.persistState();
-      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel);
+      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel, { keepDepartTime: true });
     });
     document.getElementById("journeyDepartNowBtn")?.addEventListener("click", () => {
       c.triggerHaptic(6);
       journeyDepartMode = "now";
-      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel);
+      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel, { keepDepartTime: true });
     });
     document.getElementById("journeyDepartCustomBtn")?.addEventListener("click", () => {
       c.triggerHaptic(6);
       journeyDepartMode = "custom";
       if (!journeyDepartTimeVal) journeyDepartTimeVal = formatHHMM(c.getNowDate());
-      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel);
+      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel, { keepDepartTime: true });
     });
     const depInp = document.getElementById("journeyDepartInput");
     function onDepartTimeChange(val) {
       if (!val) return;
       journeyDepartMode = "custom";
       journeyDepartTimeVal = val;
-      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel);
+      openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel, { keepDepartTime: true });
     }
     depInp?.addEventListener("change", (e) => onDepartTimeChange(e.target.value));
     depInp?.addEventListener("input", (e) => onDepartTimeChange(e.target.value));

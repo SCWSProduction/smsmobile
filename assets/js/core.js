@@ -56,12 +56,12 @@
   if (!["hk", "local"].includes(state.timeZoneMode)) state.timeZoneMode = "hk";
 
   try {
-    const savedFavs = JSON.parse(getItem("sms_favs", '["pak_shui_west","deer_lake"]'));
+    const savedFavs = JSON.parse(getItem("sms_favs", "[]"));
     if (Array.isArray(savedFavs)) state.favStations = new Set(savedFavs);
   } catch (e) {}
 
   try {
-    const savedTrips = JSON.parse(getItem("sms_fav_trips", '[{"originId":"pak_shui_west","destId":"sports_park"}]'));
+    const savedTrips = JSON.parse(getItem("sms_fav_trips", "[]"));
     if (Array.isArray(savedTrips)) state.favTrips = savedTrips;
   } catch (e) {}
 
@@ -102,6 +102,7 @@
       originBtn: "起點",
       destBtn: "終點",
       suggestedRoute: "建議路綫",
+      fasterOption: "更快選項",
       otherOptions: "其他選項",
       fromFarePrefix: "起",
       waitMin: "候車",
@@ -224,6 +225,7 @@
       originBtn: "From",
       destBtn: "To",
       suggestedRoute: "Suggested Route",
+      fasterOption: "Faster Option",
       otherOptions: "Other Options",
       fromFarePrefix: "From ",
       waitMin: "Wait",

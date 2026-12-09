@@ -37,8 +37,8 @@
     const svgTop = -10 - (visSvgH - 900) / 2;
     const svgBottom = 890 + (visSvgH - 900) / 2;
 
-    const padTopSvg = 55 / pxScale;
-    const padBottomSvg = 155 / pxScale;
+    const padTopSvg = 72 / pxScale;
+    const padBottomSvg = 235 / pxScale;
     const padSideSvg = 18 / pxScale;
     const availSvgH = Math.max(200, visSvgH - padTopSvg - padBottomSvg);
 

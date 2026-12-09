@@ -76,15 +76,20 @@
     return adj;
   }
 
-  function runDijkstra(adj, originId, destId, mode) {
+  function runDijkstra(adj, originId, destId, mode, penaltyOpts) {
     const core = getCore();
     const lines = core.getLines();
     const dist = new Map();
     const prev = new Map();
     const visited = new Set();
     const queue = [];
+    const penEdges = (penaltyOpts && penaltyOpts.edgePenalty) || null;
+    const penStations = (penaltyOpts && penaltyOpts.stationPenalty) || null;
+    const bannedLineId = (penaltyOpts && penaltyOpts.bannedLineId) || null;
+    const bannedTransferStation = (penaltyOpts && penaltyOpts.bannedTransferStation) || null;
 
     for (const line of lines) {
+      if (bannedLineId && line.id === bannedLineId) continue;
       const startKey = originId + "|" + line.id;
       if (adj.has(startKey)) {
         const initWait = line.isExpress ? 3 : 2;
@@ -108,8 +113,10 @@
       for (const edge of neighbors) {
         if (visited.has(edge.to)) continue;
         let stepCost = 0;
+        const [toStation, toLine] = edge.to.split("|");
 
         if (edge.type === "ride") {
+          if (bannedLineId && edge.lineId === bannedLineId) continue;
           if (mode === "fastest") {
             stepCost = edge.dt;
           } else if (mode === "fewest") {
@@ -117,17 +124,28 @@
           } else if (mode === "cheapest") {
             const lineObj = core.getLine(edge.lineId);
             stepCost = lineObj && lineObj.isExpress ? edge.dt + 60 : edge.dt;
+          } else if (mode === "express") {
+            const lineObj = core.getLine(edge.lineId);
+            stepCost = lineObj && lineObj.isExpress ? edge.dt * 0.7 : edge.dt * 1.25;
+          }
+          if (penEdges) {
+            const ek = `${curStation}>${toStation}|${edge.lineId}`;
+            const ekRev = `${toStation}>${curStation}|${edge.lineId}`;
+            stepCost += (penEdges.get(ek) || 0) + (penEdges.get(ekRev) || 0);
           }
         } else {
           // transfer
+          if (bannedTransferStation && curStation === bannedTransferStation) continue;
           const waitPenalty = 2;
-          if (mode === "fastest") {
+          if (mode === "fastest" || mode === "express") {
             stepCost = edge.walkMin + waitPenalty;
           } else if (mode === "fewest") {
             stepCost = 120 + edge.walkMin;
           } else if (mode === "cheapest") {
-            const toLine = edge.to.split("|")[1];
             stepCost = edge.walkMin + waitPenalty + (toLine === "A" ? 60 : 0);
+          }
+          if (penStations && penStations.has(curStation)) {
+            stepCost += penStations.get(curStation);
           }
         }
 
@@ -233,6 +251,18 @@
     };
   }
 
+  function hasStationLoop(itin) {
+    const visited = new Set();
+    for (let i = 0; i < itin.legs.length; i++) {
+      const stops = itin.legs[i].stopIds || [];
+      for (let j = i === 0 ? 0 : 1; j < stops.length; j++) {
+        if (visited.has(stops[j])) return true;
+        visited.add(stops[j]);
+      }
+    }
+    return false;
+  }
+
   function findRoutes(originId, destId, passengerType) {
     const core = getCore();
     if (!originId || !destId || originId === destId) return [];
@@ -241,19 +271,54 @@
     if (!core.isStationUsable(orig) || !core.isStationUsable(dest)) return [];
 
     const adj = buildGraph();
-    const strategies = ["fastest", "fewest", "cheapest"];
     const bySig = new Map();
 
-    for (const mode of strategies) {
-      const steps = runDijkstra(adj, originId, destId, mode);
-      if (!steps) continue;
+    function tryAdd(steps) {
+      if (!steps) return null;
       const itin = buildItinerary(steps, passengerType);
-      if (itin && !bySig.has(itin.signature)) {
+      if (!itin || hasStationLoop(itin)) return null;
+      if (!bySig.has(itin.signature)) {
         bySig.set(itin.signature, itin);
+      }
+      return itin;
+    }
+
+    // Base strategies
+    for (const mode of ["cheapest", "fastest", "fewest", "express"]) {
+      tryAdd(runDijkstra(adj, originId, destId, mode));
+    }
+
+    // Ban each line one by one to surface parallel corridors & non-express routes
+    for (const line of core.getLines()) {
+      tryAdd(runDijkstra(adj, originId, destId, "cheapest", { bannedLineId: line.id }));
+      tryAdd(runDijkstra(adj, originId, destId, "fastest", { bannedLineId: line.id }));
+    }
+
+    // Generate alternative transfer stations & line combinations from discovered seeds
+    const seeds = Array.from(bySig.values());
+    for (const seed of seeds) {
+      for (let i = 1; i < seed.legs.length; i++) {
+        const trStation = seed.legs[i].from;
+        tryAdd(runDijkstra(adj, originId, destId, "cheapest", { bannedTransferStation: trStation }));
+        tryAdd(runDijkstra(adj, originId, destId, "fastest", { bannedTransferStation: trStation }));
+      }
+      for (const leg of seed.legs) {
+        const edgePen = new Map();
+        const stops = leg.stopIds || [];
+        for (let k = 0; k < stops.length - 1; k++) {
+          edgePen.set(`${stops[k]}>${stops[k + 1]}|${leg.lineId}`, 45);
+        }
+        tryAdd(runDijkstra(adj, originId, destId, "cheapest", { edgePenalty: edgePen }));
+        tryAdd(runDijkstra(adj, originId, destId, "fastest", { edgePenalty: edgePen }));
       }
     }
 
-    return Array.from(bySig.values());
+    const all = Array.from(bySig.values());
+    if (all.length === 0) return [];
+    const minTime = Math.min(...all.map((r) => r.totalMin));
+    return all
+      .filter((r) => r.transfers <= 3 && r.totalMin <= Math.max(minTime * 2.0 + 10, minTime + 20))
+      .slice(0, 6);
   }
 
   root.SMS_ROUTER = {
