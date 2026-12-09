@@ -111,6 +111,56 @@
     return `<span class="line-badge${lg ? " lg" : ""}" style="background:${line.color};color:${line.textColor};">${esc(line.code)}</span>`;
   }
 
+  function resolveBestExitCode(exitObj, lineId, mode) {
+    if (!exitObj) return "";
+    const codes = Array.isArray(exitObj.codes) && exitObj.codes.length > 0
+      ? exitObj.codes
+      : exitObj.code
+      ? [exitObj.code]
+      : [];
+    if (codes.length <= 1) return codes[0] || "";
+
+    const c = core();
+    const st = exitObj.stationId ? c.getStation(exitObj.stationId) : null;
+    const details = st && Array.isArray(st.exitDetails) ? st.exitDetails : [];
+    const placeLower = String(exitObj.place || "").toLowerCase();
+
+    let bestCode = codes[0];
+    let bestScore = -Infinity;
+
+    for (const code of codes) {
+      let score = 0;
+      const ch = String(code).charAt(0).toUpperCase();
+
+      // Line-concourse affinity (e.g. Chung Muk: ABCD near Line 2/A, EFGH near Line 4)
+      if (exitObj.stationId === "chung_muk" && lineId) {
+        if ((lineId === "2" || lineId === "A") && "ABCD".includes(ch)) score += 100;
+        else if (lineId === "4" && "EFGH".includes(ch)) score += 100;
+      }
+
+      // Direction affinity (e.g. Pak Tin: enter B2, exit B1)
+      if (exitObj.stationId === "pak_tin") {
+        if (mode === "enter" && code === "B2") score += 100;
+        else if (mode === "exit" && code === "B1") score += 100;
+      }
+
+      const ex = details.find((d) => d.code === code);
+      if (ex) {
+        const p0Zh = (ex.placesZh && ex.placesZh[0] ? ex.placesZh[0] : "").toLowerCase();
+        const p0En = (ex.placesEn && ex.placesEn[0] ? ex.placesEn[0] : "").toLowerCase();
+        if (placeLower && (p0Zh === placeLower || p0En === placeLower)) score += 20;
+        if (ex.lift) score += 4;
+        if (ex.escalator) score += 3;
+      }
+
+      if (score > bestScore || (score === bestScore && code.localeCompare(bestCode) < 0)) {
+        bestScore = score;
+        bestCode = code;
+      }
+    }
+    return bestCode;
+  }
+
   function renderExitBadgeHtml(codeStr, sm = false) {
     const cls = sm ? "exit-badge sm" : "exit-badge";
     const m = String(codeStr || "").match(/^([A-Z])(\d+)$/);
@@ -1407,19 +1457,24 @@
 
     const exitBanner = document.getElementById("journeyExitBanner");
     if (exitBanner) {
+      const topItin = list[0] || null;
+      const topFirstLine = topItin && topItin.legs[0] ? topItin.legs[0].lineId : "";
+      const topLastLine = topItin && topItin.legs[topItin.legs.length - 1] ? topItin.legs[topItin.legs.length - 1].lineId : "";
+      const origCode = resolveBestExitCode(mapOriginExit, topFirstLine, "enter");
+      const destCode = resolveBestExitCode(mapDestExit, topLastLine, "exit");
       const parts = [];
-      if (mapOriginExit) {
+      if (mapOriginExit && origCode) {
         parts.push(
           c.state.lang === "zh"
-            ? `${renderExitBadgeHtml(mapOriginExit.code, true)} ${esc(c.stationName(origSt))} 入站`
-            : `Enter ${esc(c.stationName(origSt))} ${renderExitBadgeHtml(mapOriginExit.code, true)}`
+            ? `${renderExitBadgeHtml(origCode, true)} ${esc(c.stationName(origSt))} 入站`
+            : `Enter ${esc(c.stationName(origSt))} ${renderExitBadgeHtml(origCode, true)}`
         );
       }
-      if (mapDestExit) {
+      if (mapDestExit && destCode) {
         parts.push(
           c.state.lang === "zh"
-            ? `${renderExitBadgeHtml(mapDestExit.code, true)} ${esc(mapDestExit.place)} 出站`
-            : `Exit ${renderExitBadgeHtml(mapDestExit.code, true)} ${esc(mapDestExit.place)}`
+            ? `${renderExitBadgeHtml(destCode, true)} ${esc(mapDestExit.place)} 出站`
+            : `Exit ${renderExitBadgeHtml(destCode, true)} ${esc(mapDestExit.place)}`
         );
       }
       if (parts.length > 0) {
@@ -1569,8 +1624,12 @@
       const transferSvg = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="17 2 21 6 17 10"/><path d="M3 6h18"/><polyline points="7 22 3 18 7 14"/><path d="M21 18H3"/></svg>`;
       const origStObj = c.getStation(itin.legs[0].from);
       const destStObj = c.getStation(itin.legs[itin.legs.length - 1].to);
+      const firstLineId = itin.legs[0] ? itin.legs[0].lineId : "";
+      const lastLineId = itin.legs[itin.legs.length - 1] ? itin.legs[itin.legs.length - 1].lineId : "";
+      const startExitCode = resolveBestExitCode(mapOriginExit, firstLineId, "enter");
+      const endExitCode = resolveBestExitCode(mapDestExit, lastLineId, "exit");
 
-      const startWalkHtml = mapOriginExit
+      const startWalkHtml = mapOriginExit && startExitCode
         ? `<div class="route-tl-walk">
              <div class="route-tl-walk-left">
                ${walkSvg}
@@ -1579,14 +1638,14 @@
                    ? `由 <strong>${esc(mapOriginExit.place)}</strong> 步行至 ${esc(c.stationName(origStObj))}`
                    : `Walk from <strong>${esc(mapOriginExit.place)}</strong> to ${esc(c.stationName(origStObj))}`
                }</span>
-               ${renderExitBadgeHtml(mapOriginExit.code, true)}
+               ${renderExitBadgeHtml(startExitCode, true)}
                <span>${c.state.lang === "zh" ? "出口入站" : "Exit"}</span>
              </div>
              <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">2 ${c.t("minUnit")}</span>
            </div>`
         : "";
 
-      const endWalkHtml = mapDestExit
+      const endWalkHtml = mapDestExit && endExitCode
         ? `<div class="route-tl-walk">
              <div class="route-tl-walk-left">
                ${walkSvg}
@@ -1595,7 +1654,7 @@
                    ? `於 ${esc(c.stationName(destStObj))} 下車，經`
                    : `Alight at ${esc(c.stationName(destStObj))}, exit`
                }</span>
-               ${renderExitBadgeHtml(mapDestExit.code, true)}
+               ${renderExitBadgeHtml(endExitCode, true)}
                <span>${
                  c.state.lang === "zh"
                    ? `出口步行至 <strong>${esc(mapDestExit.place)}</strong>`
@@ -2063,19 +2122,35 @@
     const dest = document.getElementById("mapDestInput");
     const sug = document.getElementById("mapSearchSuggestions");
 
+    function matchRank(text, q) {
+      const t = String(text || "").toLowerCase();
+      if (!q || !t) return 3;
+      if (t === q) return 0;
+      if (t.startsWith(q)) return 1;
+      if (t.includes(q)) return 2;
+      return 3;
+    }
+
     function buildCandidates(val) {
       const q = String(val || "").trim().toLowerCase();
-      const out = [];
-      const seen = new Set();
+      const stationOut = [];
+      const landmarkMap = new Map();
+
       for (const s of c.getStations()) {
         if (!c.isStationUsable(s)) continue;
-        const stationMatch =
-          !q ||
-          s.zh.toLowerCase().includes(q) ||
-          s.en.toLowerCase().includes(q) ||
-          s.code.toLowerCase().includes(q);
-        if (stationMatch) {
-          out.push({ station: s, exitCode: "", placeName: "" });
+        const rZh = matchRank(s.zh, q);
+        const rEn = matchRank(s.en, q);
+        const rCode = matchRank(s.code, q);
+        const stRank = !q ? 1 : Math.min(rZh, rEn, rCode);
+        if (!q || stRank < 3) {
+          stationOut.push({
+            tier: 0,
+            matchRank: stRank,
+            nameLen: c.stationName(s).length,
+            station: s,
+            exitCodes: [],
+            placeName: ""
+          });
         }
         if (q) {
           if (Array.isArray(s.exitDetails) && s.exitDetails.length > 0) {
@@ -2086,12 +2161,25 @@
               for (let i = 0; i < maxLen; i++) {
                 const zh = pZh[i] || "";
                 const en = pEn[i] || "";
-                if (zh.toLowerCase().includes(q) || en.toLowerCase().includes(q)) {
+                const r = Math.min(matchRank(zh, q), matchRank(en, q));
+                if (r < 3) {
                   const place = c.state.lang === "zh" ? zh || en : en || zh;
-                  const k = `${s.id}|${ex.code}|${place}`;
-                  if (!seen.has(k)) {
-                    seen.add(k);
-                    out.push({ station: s, exitCode: ex.code, placeName: place });
+                  const tier = i === 0 ? 1 : 2; // 1 = 大出口 (primary), 2 = 小出口 (secondary)
+                  const k = `${s.id}|${place.toLowerCase()}`;
+                  const prev = landmarkMap.get(k);
+                  if (prev) {
+                    if (ex.code && !prev.exitCodes.includes(ex.code)) prev.exitCodes.push(ex.code);
+                    if (tier < prev.tier) prev.tier = tier;
+                    if (r < prev.matchRank) prev.matchRank = r;
+                  } else {
+                    landmarkMap.set(k, {
+                      tier,
+                      matchRank: r,
+                      nameLen: place.length,
+                      station: s,
+                      exitCodes: ex.code ? [ex.code] : [],
+                      placeName: place
+                    });
                   }
                 }
               }
@@ -2102,21 +2190,44 @@
             for (let i = 0; i < Math.max(list.length, altList.length); i++) {
               const primary = list[i] || altList[i] || "";
               const alt = altList[i] || "";
-              if (primary.toLowerCase().includes(q) || alt.toLowerCase().includes(q)) {
-                const m = String(primary).match(/^([A-Z]\d*)\s+(.*)$/);
-                const code = m ? m[1] : "";
-                const place = m ? m[2] : primary;
-                const k = `${s.id}|${code}|${place}`;
-                if (!seen.has(k)) {
-                  seen.add(k);
-                  out.push({ station: s, exitCode: code, placeName: place });
+              const m = String(primary).match(/^([A-Z]\d*)\s+(.*)$/);
+              const code = m ? m[1] : "";
+              const place = m ? m[2] : primary;
+              const altPlace = String(alt).replace(/^[A-Z]\d*\s+/, "");
+              const r = Math.min(matchRank(place, q), matchRank(altPlace, q));
+              if (r < 3) {
+                const k = `${s.id}|${place.toLowerCase()}`;
+                const prev = landmarkMap.get(k);
+                if (prev) {
+                  if (code && !prev.exitCodes.includes(code)) prev.exitCodes.push(code);
+                  if (r < prev.matchRank) prev.matchRank = r;
+                } else {
+                  landmarkMap.set(k, {
+                    tier: 1,
+                    matchRank: r,
+                    nameLen: place.length,
+                    station: s,
+                    exitCodes: code ? [code] : [],
+                    placeName: place
+                  });
                 }
               }
             }
           }
         }
       }
-      return out.slice(0, 10);
+
+      const all = [...stationOut, ...landmarkMap.values()];
+      if (q) {
+        // Priority: 站名 (0) > 大出口 (1) > 小出口 (2), then exact > startsWith > includes, then shorter name
+        all.sort((a, b) => {
+          if (a.tier !== b.tier) return a.tier - b.tier;
+          if (a.matchRank !== b.matchRank) return a.matchRank - b.matchRank;
+          if (a.nameLen !== b.nameLen) return a.nameLen - b.nameLen;
+          return (a.placeName || c.stationName(a.station)).localeCompare(b.placeName || c.stationName(b.station));
+        });
+      }
+      return all.slice(0, 10);
     }
 
     function showSug(field, val) {
@@ -2128,20 +2239,11 @@
       }
       sug.innerHTML = items
         .map((item) => {
-          const leftHtml =
-            item.exitCode && item.placeName
-              ? `<div class="map-sug-exit-row">
-                   ${renderExitBadgeHtml(item.exitCode, true)}
-                   <div>
-                     <div>${esc(item.placeName)}</div>
-                     <div class="map-sug-sub">${esc(c.stationName(item.station))}</div>
-                   </div>
-                 </div>`
-              : `<div><div>${esc(c.stationName(item.station))}</div></div>`;
+          const title = item.placeName || c.stationName(item.station);
+          const codesStr = (item.exitCodes || []).join(",");
           return `
-            <div class="nav-sug-item" data-pick-st="${item.station.id}" data-pick-code="${esc(item.exitCode)}" data-pick-place="${esc(item.placeName)}">
-              ${leftHtml}
-              <span class="station-code-tag">${esc(item.station.code)}</span>
+            <div class="nav-sug-item" data-pick-st="${item.station.id}" data-pick-codes="${esc(codesStr)}" data-pick-place="${esc(item.placeName)}">
+              <div>${esc(title)}</div>
             </div>
           `;
         })
@@ -2151,9 +2253,12 @@
       sug.querySelectorAll("[data-pick-st]").forEach((row) => {
         row.addEventListener("click", () => {
           const sid = row.getAttribute("data-pick-st");
-          const code = row.getAttribute("data-pick-code") || "";
+          const codesRaw = row.getAttribute("data-pick-codes") || "";
+          const codes = codesRaw ? codesRaw.split(",").filter(Boolean) : [];
           const place = row.getAttribute("data-pick-place") || "";
-          const exitObj = code && place ? { code, place } : null;
+          const exitObj = codes.length > 0 && place
+            ? { stationId: sid, code: codes[0], codes, place }
+            : null;
           sug.classList.add("hidden");
           if (field === "origin") {
             mapOriginId = sid;

@@ -276,6 +276,10 @@ html[data-theme="dark"] .top-status-scrim {
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
   box-shadow: var(--glass-highlight), var(--glass-btn-shadow);
   cursor: pointer;
   display: inline-flex;
@@ -294,6 +298,7 @@ html[data-theme="dark"] .top-status-scrim {
 .glass-circle-btn.sm {
   width: 34px;
   height: 34px;
+  font-size: 16px;
 }
 
 .glass-circle-btn.lg {

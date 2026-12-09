@@ -610,9 +610,19 @@
       let mStartExpanded = false;
       let mStartX = 0;
       let mStartY = 0;
+      let mStartH = 0;
+      let mCollapsedH = 0;
+      let mExpandedH = 0;
       let mDy = 0;
       let mTime = 0;
       let mInScroll = false;
+
+      function measureSheetHeights() {
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const maxH = parseFloat(getComputedStyle(mapSheet).maxHeight);
+        mCollapsedH = Math.round(vh * 0.54);
+        mExpandedH = Number.isFinite(maxH) && maxH > mCollapsedH ? Math.round(maxH) : Math.round(vh - 64);
+      }
 
       mapSheet.querySelector(".sheet-drag-handle")?.addEventListener("click", () => {
         if (!mapSheet.classList.contains("is-open")) return;
@@ -628,6 +638,8 @@
           const t = e.touches[0];
           mInScroll = !!(mapScroll && mapScroll.contains(e.target));
           mStartExpanded = mapSheet.classList.contains("is-expanded");
+          measureSheetHeights();
+          mStartH = mapSheet.getBoundingClientRect().height || (mStartExpanded ? mExpandedH : mCollapsedH);
           mTrack = true;
           mSwipe = false;
           mDir = "";
@@ -665,12 +677,16 @@
           }
           if (mSwipe) {
             e.preventDefault();
-            if (mDir === "up") {
-              mDy = Math.max(-220, Math.min(0, dy));
-              mapSheet.style.transform = `translate3d(0, ${(mDy * 0.35).toFixed(1)}px, 0)`;
+            mDy = dy;
+            const targetH = mStartH - dy;
+            if (targetH >= mCollapsedH) {
+              const clampedH = Math.min(mExpandedH, targetH);
+              mapSheet.style.height = `${clampedH.toFixed(1)}px`;
+              mapSheet.style.transform = "translate3d(0, 0, 0)";
             } else {
-              mDy = Math.max(0, dy);
-              mapSheet.style.transform = `translate3d(0, ${mDy}px, 0)`;
+              const extraDown = mCollapsedH - targetH;
+              mapSheet.style.height = `${mCollapsedH}px`;
+              mapSheet.style.transform = `translate3d(0, ${extraDown.toFixed(1)}px, 0)`;
             }
           }
         },
@@ -683,22 +699,25 @@
         if (!mSwipe) return;
         mSwipe = false;
         const vel = Math.abs(mDy) / Math.max(1, Date.now() - mTime);
+        const curH = mStartH - mDy;
+        const midH = (mCollapsedH + mExpandedH) * 0.5;
         mapSheet.style.transition = "";
+        mapSheet.style.height = "";
         mapSheet.style.transform = "";
         if (mDir === "up") {
-          if (mDy < -45 || (mDy < -20 && vel > 0.28)) {
+          if (curH > midH || mDy < -60 || (mDy < -24 && vel > 0.3)) {
             mapSheet.classList.add("is-expanded");
             views().onMapSheetExpandChange?.(true);
           }
         } else if (mDir === "down") {
           if (mStartExpanded) {
-            if (mDy > 220) {
+            if (curH < mCollapsedH - 95) {
               views().closeMapStationUI?.();
-            } else if (mDy > 55 || (mDy > 25 && vel > 0.3)) {
+            } else if (curH < midH || mDy > 65 || (mDy > 28 && vel > 0.32)) {
               mapSheet.classList.remove("is-expanded");
               views().onMapSheetExpandChange?.(false);
             }
-          } else if (mDy > 75 || (mDy > 35 && vel > 0.32)) {
+          } else if (mDy > 80 || (mDy > 36 && vel > 0.32)) {
             views().closeMapStationUI?.();
           }
         }
