@@ -16,19 +16,24 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="manifest" href="manifest.webmanifest?v=20261207a" />
-  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261209a" />
+  <link rel="icon" type="image/png" href="assets/SMSLogo.png" />
+  <link rel="apple-touch-icon" href="assets/SMSLogo.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SMS Mobile" />
+  <link rel="preload" href="assets/fonts/sms-calligraphy-subset.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@700;900&family=Outfit:wght@700;800&family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/base.css?v=20261207p" />
-  <link rel="stylesheet" href="assets/css/views.css?v=20261207t" />
+  <link rel="stylesheet" href="assets/css/base.css?v=20261209a" />
+  <link rel="stylesheet" href="assets/css/views.css?v=20261209a" />
   <link rel="stylesheet" href="assets/css/map.css?v=20261207r" />
   <link rel="stylesheet" href="assets/css/nav.css?v=20261207h" />
 </head>
 <body>
+  <div id="appSplash" class="app-splash" aria-hidden="true">
+    <img class="app-splash-logo" src="assets/SMSLogo.png" alt="SMS Mobile" />
+  </div>
   <div class="app-shell">
     <div class="top-status-scrim" aria-hidden="true"></div>
 
@@ -363,14 +368,14 @@
     </div>
   </div>
 
-  <script charset="UTF-8" src="data/network.js?v=20261209b"></script>
+  <script charset="UTF-8" src="data/network.js?v=20261209c"></script>
   <script charset="UTF-8" src="data/fares.js?v=20261209a"></script>
   <script charset="UTF-8" src="assets/js/core.js?v=20261209b"></script>
   <script charset="UTF-8" src="assets/js/eta.js?v=20261207d"></script>
   <script charset="UTF-8" src="assets/js/router.js?v=20261209b"></script>
   <script charset="UTF-8" src="assets/js/map-renderer.js?v=20261209a"></script>
   <script charset="UTF-8" src="assets/js/map.js?v=20261209a"></script>
-  <script charset="UTF-8" src="assets/js/views.js?v=20261209b"></script>
-  <script charset="UTF-8" src="assets/js/main.js?v=20261207q"></script>
+  <script charset="UTF-8" src="assets/js/views.js?v=20261209c"></script>
+  <script charset="UTF-8" src="assets/js/main.js?v=20261209a"></script>
 </body>
 </html>

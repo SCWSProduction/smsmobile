@@ -169,6 +169,53 @@ body.tab-home .top-status-scrim {
   display: none !important;
 }
 
+/* Cold-Start / Refresh Splash Screen */
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  opacity: 1;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s ease;
+}
+
+[data-theme="dark"] .app-splash {
+  background: #0c1017;
+}
+
+.app-splash-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 22px;
+  animation: splashLogoIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes splashLogoIn {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.app-splash.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.app-splash.is-done .app-splash-logo {
+  transform: scale(1.08);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Top iPhone Status Bar Progressive Blur Scrim */
 .top-status-scrim {
   position: fixed;

@@ -940,6 +940,25 @@
     document.addEventListener("focusout", () => setTimeout(syncViewport, 80));
   }
 
+  function dismissSplash() {
+    const splash = document.getElementById("appSplash");
+    if (!splash) return;
+    const minDelay = new Promise((res) => setTimeout(res, 420));
+    const fontsReady =
+      document.fonts && document.fonts.ready
+        ? Promise.all([
+            document.fonts.load('400 58px "SMSCalligraphy"').catch(() => {}),
+            document.fonts.ready
+          ])
+        : Promise.resolve();
+    const maxWait = new Promise((res) => setTimeout(res, 1400));
+
+    Promise.all([minDelay, Promise.race([fontsReady, maxWait])]).then(() => {
+      splash.classList.add("is-done");
+      setTimeout(() => splash.remove(), 360);
+    });
+  }
+
   function init() {
     applyTheme();
     applyFontSize();
@@ -947,6 +966,7 @@
     views().bindMapPlannerInputs();
     bindGlobalEvents();
     switchTab("home");
+    dismissSplash();
 
     setInterval(() => {
       const c = core();

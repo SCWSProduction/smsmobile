@@ -799,7 +799,7 @@ window.SMS_NETWORK = {
       shape: "auto",
       wallStyle: "mosaic",
       wallColor: "#991b1b",
-      nameFont: "calligraphy",
+      nameFont: "serif",
       shops: ["convenience", "food", "retail", "services"],
       shopList: [
         { cat: "convenience", zh: "9ELEVEn", en: "9ELEVEn", unit: "WOH 01" },

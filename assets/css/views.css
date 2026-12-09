@@ -5,7 +5,7 @@
   src: url("../fonts/sms-calligraphy-subset.ttf") format("truetype");
   font-weight: 400 900;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 /* Home Station Wall Hero (1:1 Locked Wall + Curved Content Sheet) */
