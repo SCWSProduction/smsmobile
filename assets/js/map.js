@@ -465,12 +465,17 @@
     const svg = document.getElementById("mapSvg");
     const core = root.SMS_CORE;
     if (!svg) return;
+    if (!svg.querySelector("#mapViewport")) {
+      renderMap();
+    }
 
     const cs = getComputedStyle(document.documentElement);
     const mapSea = cs.getPropertyValue("--map-sea").trim() || "#d4e9f7";
     const mapLand = cs.getPropertyValue("--map-land").trim() || "#ffffff";
     const mapCoast = cs.getPropertyValue("--map-coast").trim() || "#b4d4ec";
     const textCol = cs.getPropertyValue("--text").trim() || "#141921";
+    const accentCol = cs.getPropertyValue("--accent").trim() || "#d9142b";
+    const surfaceCol = cs.getPropertyValue("--surface-solid").trim() || "#ffffff";
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
     const cloneSvg = svg.cloneNode(true);
@@ -478,16 +483,19 @@
     cloneSvg.setAttribute("width", "1175");
     cloneSvg.setAttribute("height", "900");
     cloneSvg.setAttribute("viewBox", "-125 -10 1175 900");
+    cloneSvg.removeAttribute("class");
     const vp = cloneSvg.querySelector("#mapViewport");
     if (vp) vp.removeAttribute("transform");
+    cloneSvg.querySelectorAll(".current-station-pulse, .origin-station-pulse").forEach((el) => el.remove());
+    cloneSvg.querySelectorAll(".map-landmass").forEach((el) => el.removeAttribute("class"));
 
     const styleEl = document.createElementNS("http://www.w3.org/2000/svg", "style");
     styleEl.textContent = `
-      .station-label { font-family: "Roboto", "Noto Sans TC", sans-serif; font-weight: 800; fill: ${textCol}; paint-order: stroke; stroke: ${mapLand}; stroke-width: 3.5px; stroke-linejoin: round; }
-      .station-label-sub { font-family: "Roboto", sans-serif; font-weight: 600; fill: ${textCol}; paint-order: stroke; stroke: ${mapLand}; stroke-width: 2.8px; stroke-linejoin: round; }
+      .station-label { font-family: sans-serif; font-weight: 800; fill: ${textCol}; paint-order: stroke; stroke: ${mapLand}; stroke-width: 3.5px; stroke-linejoin: round; }
+      .station-label-sub { font-family: sans-serif; font-weight: 600; fill: ${textCol}; paint-order: stroke; stroke: ${mapLand}; stroke-width: 2.8px; stroke-linejoin: round; }
       .station-label-unopened { fill: ${isDark ? "#64748b" : "#94a3b8"}; }
-      .map-region-label { font-family: "Noto Sans TC", sans-serif; font-size: 20px; font-weight: 800; fill: ${isDark ? "rgba(148,163,184,0.22)" : "rgba(100,116,139,0.28)"}; letter-spacing: 0.14em; text-anchor: middle; }
-      .map-region-sub { font-family: "Roboto", sans-serif; font-size: 10.5px; font-weight: 700; fill: ${isDark ? "rgba(148,163,184,0.26)" : "rgba(100,116,139,0.34)"}; letter-spacing: 0.06em; text-anchor: middle; }
+      .map-region-label { font-family: sans-serif; font-size: 20px; font-weight: 800; fill: ${isDark ? "rgba(148,163,184,0.22)" : "rgba(100,116,139,0.28)"}; letter-spacing: 0.14em; text-anchor: middle; }
+      .map-region-sub { font-family: sans-serif; font-size: 10.5px; font-weight: 700; fill: ${isDark ? "rgba(148,163,184,0.26)" : "rgba(100,116,139,0.34)"}; letter-spacing: 0.06em; text-anchor: middle; }
     `;
     cloneSvg.insertBefore(styleEl, cloneSvg.firstChild);
 
@@ -496,42 +504,50 @@
       .replace(/var\(--map-sea\)/g, mapSea)
       .replace(/var\(--map-land\)/g, mapLand)
       .replace(/var\(--map-coast\)/g, mapCoast)
-      .replace(/var\(--text\)/g, textCol);
+      .replace(/var\(--text\)/g, textCol)
+      .replace(/var\(--accent\)/g, accentCol)
+      .replace(/var\(--surface-solid\)/g, surfaceCol);
 
-    const svgBlob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(svgBlob);
+    const dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
     const img = new Image();
+    img.onerror = () => {
+      if (core) core.showToast(core.t("mapExportFailed"));
+    };
     img.onload = () => {
       const canvas = document.createElement("canvas");
-      canvas.width = 2350;
-      canvas.height = 1800;
+      canvas.width = 1762;
+      canvas.height = 1350;
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = mapSea;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
 
       canvas.toBlob(async (pngBlob) => {
-        if (!pngBlob) return;
-        const file = new File([pngBlob], "sms-mobile-map.png", { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-          try {
+        if (!pngBlob) {
+          if (core) core.showToast(core.t("mapExportFailed"));
+          return;
+        }
+        try {
+          const file = new File([pngBlob], "sms-mobile-map.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
             await navigator.share({ files: [file], title: "SMS Mobile" });
             return;
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
           }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
         }
         const dlUrl = URL.createObjectURL(pngBlob);
         const a = document.createElement("a");
         a.href = dlUrl;
         a.download = "sms-mobile-map.png";
+        document.body.appendChild(a);
         a.click();
-        URL.revokeObjectURL(dlUrl);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
         if (core) core.showToast(core.state.lang === "zh" ? "已下載路綫圖 PNG" : "Map PNG downloaded");
       }, "image/png");
     };
-    img.src = url;
+    img.src = dataUrl;
   }
 
   root.SMS_MAP = {

@@ -739,6 +739,22 @@
       closeOptionsModal();
       root.SMS_MAP?.exportMapPng();
     });
+    document.getElementById("optShareAppBtn")?.addEventListener("click", async () => {
+      c.triggerHaptic(8);
+      const url = /^https?:/i.test(location.href) ? location.href : "https://github.com/SCWSProduction/smsmobile";
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "SMS Mobile", text: "上門市地鐵 Sheung Mun Subway", url });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        c.showToast(c.t("linkCopied"));
+      } catch (_) {}
+    });
 
     // Search input
     document.getElementById("searchInput")?.addEventListener("input", (e) => {
@@ -960,6 +976,11 @@
   }
 
   function init() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
+      }).catch(() => {});
+    }
     applyTheme();
     applyFontSize();
     applyI18n();

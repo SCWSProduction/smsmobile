@@ -190,7 +190,6 @@ body.tab-home .top-status-scrim {
   width: 96px;
   height: 96px;
   object-fit: contain;
-  border-radius: 22px;
   animation: splashLogoIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -877,6 +876,22 @@ html[data-theme="dark"] .top-status-scrim {
   font-size: 11px;
   color: var(--text-muted);
   cursor: pointer;
+}
+
+.opt-copyright {
+  margin-top: 3px;
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+
+.opt-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+a.opt-share-btn {
+  text-decoration: none;
 }
 
 .opt-share-btn {

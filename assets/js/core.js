@@ -98,6 +98,9 @@
       originPlaceholder: "選擇起點或地點",
       destPlaceholder: "選擇終點或地點",
       shareMapPng: "分享路綫圖 (PNG)",
+      shareApp: "分享 App",
+      linkCopied: "已複製連結",
+      mapExportFailed: "無法產生路綫圖 PNG",
       locateMe: "定位",
       originBtn: "起點",
       destBtn: "終點",
@@ -221,6 +224,9 @@
       originPlaceholder: "Origin station or place",
       destPlaceholder: "Destination station or place",
       shareMapPng: "Share Map (PNG)",
+      shareApp: "Share App",
+      linkCopied: "Link copied",
+      mapExportFailed: "Failed to export map PNG",
       locateMe: "Locate",
       originBtn: "From",
       destBtn: "To",
@@ -498,8 +504,8 @@
   }
 
   root.SMS_CORE = {
-    APP_VERSION: "v1.0",
-    DATA_UPDATED: "2026-12-07",
+    APP_VERSION: "v1.0.1",
+    DATA_UPDATED: "2026-12-09",
     state,
     t,
     getStations,
