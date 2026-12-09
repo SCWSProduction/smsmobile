@@ -156,7 +156,8 @@ body.tab-home {
   background: var(--bg);
 }
 
-body.tab-home .app-shell {
+body.tab-home .app-shell,
+body.tab-map .app-shell {
   background: transparent;
   padding-top: 0;
 }

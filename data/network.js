@@ -349,7 +349,7 @@ window.SMS_NETWORK = {
           "C 樂和邨",
           "D 翠田邨 · 翠田廣場 · 翠田巴士總站",
           "E1 樂和商塲 · 中木灣花園",
-          "E2 激安殿堂 Don Don Donki",
+          "E2 Don Don Donki",
           "F 翠田社區會堂 · 翠田邨 · 八水中心"
         ],
         en: [
@@ -368,11 +368,11 @@ window.SMS_NETWORK = {
         { code: "A1", lift: true, escalator: true, mall: false, placesZh: ["八水路"], placesEn: ["Pak Shui Road"] },
         { code: "A2", lift: true, escalator: true, mall: false, placesZh: ["公共運輸交匯處"], placesEn: ["Public Transport Interchange"] },
         { code: "A3", lift: false, escalator: true, mall: true, placesZh: ["八水新城迎海", "八水中央公園"], placesEn: ["Pak Shui New Town", "Pak Shui Central Park"] },
-        { code: "B", lift: true, escalator: true, mall: false, placesZh: ["八水市政大廈", "樂和邨", "明福花園", "八水匯", "東映灣 PARK 8"], placesEn: ["Pak Shui Municipal Building", "Lok Wo Estate", "Ming Fook Garden", "Pak Shui Mall", "PARK 8"] },
+        { code: "B", lift: true, escalator: true, mall: false, placesZh: ["八水市政大廈", "樂和邨", "明福花園", "八水匯", "東映灣"], placesEn: ["Pak Shui Municipal Building", "Lok Wo Estate", "Ming Fook Garden", "Pak Shui Mall", "PARK 8"] },
         { code: "C", lift: true, escalator: true, mall: false, placesZh: ["樂和邨"], placesEn: ["Lok Wo Estate"] },
         { code: "D", lift: true, escalator: true, mall: false, placesZh: ["翠田邨", "翠田廣場", "翠田巴士總站"], placesEn: ["Tsui Tin Estate", "Tsui Tin Plaza", "Tsui Tin Bus Terminus"] },
         { code: "E1", lift: false, escalator: true, mall: false, placesZh: ["樂和商塲", "中木灣花園"], placesEn: ["Lok Woo Commercial Centre", "Woody Garden"] },
-        { code: "E2", lift: false, escalator: false, mall: false, placesZh: ["激安殿堂 Don Don Donki"], placesEn: ["Don Don Donki"] },
+        { code: "E2", lift: false, escalator: false, mall: false, placesZh: ["Don Don Donki"], placesEn: ["Don Don Donki"] },
         { code: "F", lift: true, escalator: false, mall: false, placesZh: ["翠田社區會堂", "翠田邨", "八水中心"], placesEn: ["Tsui Tin Community Hall", "Tsui Tin Estate", "Pak Shui Centre"] }
       ],
       facilities: {
@@ -415,7 +415,7 @@ window.SMS_NETWORK = {
           "D 八水貿易廣場二期 · 八水花園",
           "E 灝和路",
           "F 八水政府合署 · 八水法院",
-          "G1 灝廉路 · 八水博覽館 AcquaVista-Expo",
+          "G1 灝廉路 · 八水博覽館",
           "G2 綠竹花園 · 八水運動場 · 八水警署"
         ],
         en: [
@@ -438,7 +438,7 @@ window.SMS_NETWORK = {
         { code: "D", lift: false, escalator: false, mall: true, placesZh: ["八水貿易廣場二期", "八水花園"], placesEn: ["Pak Shui Trade Square Phase 2", "Pak Shui Garden"] },
         { code: "E", lift: false, escalator: true, mall: false, placesZh: ["灝和路"], placesEn: ["Ho Wo Road"] },
         { code: "F", lift: true, escalator: true, mall: false, placesZh: ["八水政府合署", "八水法院"], placesEn: ["Pak Shui Government Offices", "Pak Shui Law Courts"] },
-        { code: "G1", lift: false, escalator: false, mall: false, placesZh: ["灝廉路", "八水博覽館 AcquaVista-Expo"], placesEn: ["Ho Lim Road", "AcquaVista-Expo"] },
+        { code: "G1", lift: false, escalator: false, mall: false, placesZh: ["灝廉路", "八水博覽館"], placesEn: ["Ho Lim Road", "AcquaVista-Expo"] },
         { code: "G2", lift: false, escalator: true, mall: false, placesZh: ["綠竹花園", "八水運動場", "八水警署"], placesEn: ["Luk Chuk Fa Yuen", "Pak Shui Sports Ground", "Pak Shui Police Station"] }
       ],
       facilities: {

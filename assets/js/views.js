@@ -11,6 +11,8 @@
 
   let mapOriginId = "";
   let mapDestId = "";
+  let mapOriginExit = null;
+  let mapDestExit = null;
   let mapDestExitLabel = "";
   let activeMapStationId = null;
   let activeMapSheetLineId = null;
@@ -107,6 +109,15 @@
   function lineBadgeHtml(line, lg) {
     if (!line) return "";
     return `<span class="line-badge${lg ? " lg" : ""}" style="background:${line.color};color:${line.textColor};">${esc(line.code)}</span>`;
+  }
+
+  function renderExitBadgeHtml(codeStr, sm = false) {
+    const cls = sm ? "exit-badge sm" : "exit-badge";
+    const m = String(codeStr || "").match(/^([A-Z])(\d+)$/);
+    if (m) {
+      return `<span class="${cls} has-num"><span class="exit-letter">${esc(m[1])}</span><span class="exit-num">${esc(m[2])}</span></span>`;
+    }
+    return `<span class="${cls}">${esc(codeStr)}</span>`;
   }
 
   function carBarHtml(cars, compact = false) {
@@ -956,8 +967,12 @@
     const dInp = document.getElementById("mapDestInput");
     const oSt = c.getStation(mapOriginId);
     const dSt = c.getStation(mapDestId);
-    if (oInp && document.activeElement !== oInp) oInp.value = oSt ? c.stationName(oSt) : "";
-    if (dInp && document.activeElement !== dInp) dInp.value = dSt ? c.stationName(dSt) : "";
+    if (oInp && document.activeElement !== oInp) {
+      oInp.value = mapOriginExit ? mapOriginExit.place : oSt ? c.stationName(oSt) : "";
+    }
+    if (dInp && document.activeElement !== dInp) {
+      dInp.value = mapDestExit ? mapDestExit.place : dSt ? c.stationName(dSt) : "";
+    }
   }
 
   function updateCalloutPosition() {
@@ -1313,8 +1328,8 @@
     const destSt = c.getStation(destId);
     if (!overlay || !origSt || !destSt) return;
 
-    document.getElementById("journeyOrigLabel").textContent = c.stationName(origSt);
-    document.getElementById("journeyDestLabel").textContent = c.stationName(destSt);
+    document.getElementById("journeyOrigLabel").textContent = mapOriginExit ? mapOriginExit.place : c.stationName(origSt);
+    document.getElementById("journeyDestLabel").textContent = mapDestExit ? mapDestExit.place : c.stationName(destSt);
     document.getElementById("journeyFavBtn")?.classList.toggle("active", c.isFavTrip(originId, destId));
 
     const departDate = getJourneyDepartDate();
@@ -1392,7 +1407,25 @@
 
     const exitBanner = document.getElementById("journeyExitBanner");
     if (exitBanner) {
-      if (mapDestExitLabel) {
+      const parts = [];
+      if (mapOriginExit) {
+        parts.push(
+          c.state.lang === "zh"
+            ? `${renderExitBadgeHtml(mapOriginExit.code, true)} ${esc(c.stationName(origSt))} 入站`
+            : `Enter ${esc(c.stationName(origSt))} ${renderExitBadgeHtml(mapOriginExit.code, true)}`
+        );
+      }
+      if (mapDestExit) {
+        parts.push(
+          c.state.lang === "zh"
+            ? `${renderExitBadgeHtml(mapDestExit.code, true)} ${esc(mapDestExit.place)} 出站`
+            : `Exit ${renderExitBadgeHtml(mapDestExit.code, true)} ${esc(mapDestExit.place)}`
+        );
+      }
+      if (parts.length > 0) {
+        exitBanner.innerHTML = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">${parts.join(' <span style="opacity:0.6;">→</span> ')}</div>`;
+        exitBanner.classList.remove("hidden");
+      } else if (mapDestExitLabel) {
         exitBanner.textContent = `${c.t("exitGuidePrefix")}${mapDestExitLabel}`;
         exitBanner.classList.remove("hidden");
       } else {
@@ -1415,8 +1448,11 @@
                 : c.t("otherOptions");
             const timing = itin._timing || computeItineraryTiming(itin, departDate);
             itin._timing = timing;
-            const walkTotal = itin.legs.reduce((acc, l) => acc + (l.transferFromPrev ? l.transferFromPrev.walkMin : 0), 0);
+            const extraWalk = (mapOriginExit ? 2 : 0) + (mapDestExit ? 2 : 0);
+            const walkTotal =
+              itin.legs.reduce((acc, l) => acc + (l.transferFromPrev ? l.transferFromPrev.walkMin : 0), 0) + extraWalk;
             const waitEst = timing.inService ? timing.waitMin + Math.max(0, itin.legs.length - 1) * 2 : itin.legs.length * 2;
+            const displayTotalMin = timing.totalMin + extraWalk;
             const totalLegs = itin.legs.length;
             const nodeIds = [itin.legs[0].from, ...itin.legs.map((l) => l.to)];
             const namesRowHtml = nodeIds
@@ -1464,7 +1500,7 @@
                     ${walkTotal > 0 ? `<span class="journey-chip">${walkSvg} ${c.t("walkMin")} ${walkTotal} ${c.t("minUnit")}</span>` : ""}
                     <span class="journey-chip">${transferSvg} ${itin.transfers} ${c.state.lang === "zh" ? "次轉乘" : "transfer(s)"}</span>
                   </div>
-                  <div class="journey-dur">~${timing.totalMin} ${c.t("minUnit")}</div>
+                  <div class="journey-dur">~${displayTotalMin} ${c.t("minUnit")}</div>
                 </div>
                 <div class="route-bar-diagram">
                   <div class="rb-names-row">${namesRowHtml}</div>
@@ -1513,10 +1549,13 @@
       const origSt = c.getStation(itin.legs[0].from);
       const destSt = c.getStation(itin.legs[itin.legs.length - 1].to);
       const tm = itin._timing;
-      const durVal = tm ? tm.totalMin : itin.totalMin;
+      const extraWalk = (mapOriginExit ? 2 : 0) + (mapDestExit ? 2 : 0);
+      const durVal = (tm ? tm.totalMin : itin.totalMin) + extraWalk;
       const timeRangeHtml = tm && tm.inService ? `<span style="font-size:12px;color:var(--text-muted);">${tm.depStr}→${tm.arrStr}</span>` : "";
+      const headOrig = mapOriginExit ? mapOriginExit.place : c.stationName(origSt);
+      const headDest = mapDestExit ? mapDestExit.place : c.stationName(destSt);
       head.innerHTML = `
-        <div class="map-route-sheet-title">${esc(c.stationName(origSt))} → ${esc(c.stationName(destSt))}</div>
+        <div class="map-route-sheet-title">${esc(headOrig)} → ${esc(headDest)}</div>
         <div class="map-route-sheet-meta">
           ${timeRangeHtml}
           <span>~${durVal} ${c.t("minUnit")}</span>
@@ -1528,7 +1567,44 @@
     if (body) {
       const walkSvg = `<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="flex-shrink:0;"><circle cx="13" cy="4.5" r="2"/><path d="M10.5 8.5l2.8-.6 2.2 2.4 2.7 1.1-.6 1.5-3.1-1.2-1.4-1.5-.8 3.1 2.7 3 .9 4.7-1.7.3-.8-4.1-2.5-2.7-1.7 5.9-1.7-.5 2-6.9.8-3-2 1.4-1.2 2.9-1.5-.6 1.5-3.6 3.7-2.6z"/></svg>`;
       const transferSvg = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="17 2 21 6 17 10"/><path d="M3 6h18"/><polyline points="7 22 3 18 7 14"/><path d="M21 18H3"/></svg>`;
-      const exitHtml = mapDestExitLabel
+      const origStObj = c.getStation(itin.legs[0].from);
+      const destStObj = c.getStation(itin.legs[itin.legs.length - 1].to);
+
+      const startWalkHtml = mapOriginExit
+        ? `<div class="route-tl-walk">
+             <div class="route-tl-walk-left">
+               ${walkSvg}
+               <span>${
+                 c.state.lang === "zh"
+                   ? `由 <strong>${esc(mapOriginExit.place)}</strong> 步行至 ${esc(c.stationName(origStObj))}`
+                   : `Walk from <strong>${esc(mapOriginExit.place)}</strong> to ${esc(c.stationName(origStObj))}`
+               }</span>
+               ${renderExitBadgeHtml(mapOriginExit.code, true)}
+               <span>${c.state.lang === "zh" ? "出口入站" : "Exit"}</span>
+             </div>
+             <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">2 ${c.t("minUnit")}</span>
+           </div>`
+        : "";
+
+      const endWalkHtml = mapDestExit
+        ? `<div class="route-tl-walk">
+             <div class="route-tl-walk-left">
+               ${walkSvg}
+               <span>${
+                 c.state.lang === "zh"
+                   ? `於 ${esc(c.stationName(destStObj))} 下車，經`
+                   : `Alight at ${esc(c.stationName(destStObj))}, exit`
+               }</span>
+               ${renderExitBadgeHtml(mapDestExit.code, true)}
+               <span>${
+                 c.state.lang === "zh"
+                   ? `出口步行至 <strong>${esc(mapDestExit.place)}</strong>`
+                   : `to <strong>${esc(mapDestExit.place)}</strong>`
+               }</span>
+             </div>
+             <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">2 ${c.t("minUnit")}</span>
+           </div>`
+        : mapDestExitLabel
         ? `<div class="journey-exit-banner" style="margin-bottom:4px;">${esc(c.t("exitGuidePrefix") + mapDestExitLabel)}</div>`
         : "";
 
@@ -1567,7 +1643,7 @@
         })
         .join("");
 
-      body.innerHTML = exitHtml + stepsHtml;
+      body.innerHTML = startWalkHtml + stepsHtml + endWalkHtml;
     }
 
     if (plannerBar) plannerBar.classList.add("hidden");
@@ -1587,6 +1663,8 @@
     const c = core();
     mapOriginId = "";
     mapDestId = "";
+    mapOriginExit = null;
+    mapDestExit = null;
     mapDestExitLabel = "";
     lastJourneyPairKey = "";
     resetJourneyDepartTime();
@@ -1756,16 +1834,17 @@
     }
     const facChecklistHtml = facPresent.join("") + facAbsent.join("");
 
-    // Build Exits List (supports rich exitDetails with lift/escalator/mall tags + secondary landmarks)
+    // Build Exits List (square MTR teal badges + Lift/Escalator SVGs + secondary landmarks)
     const exitNoteHtml =
       st.exitNote && st.exitNote[c.state.lang]
         ? `<div class="exit-note-banner">${esc(st.exitNote[c.state.lang])}</div>`
         : "";
     let exitsRowsHtml = "";
     if (Array.isArray(st.exitDetails) && st.exitDetails.length > 0) {
-      const liftLbl = c.state.lang === "zh" ? "升降機" : "Lift";
-      const escLbl = c.state.lang === "zh" ? "電梯" : "Esc";
-      const mallLbl = c.state.lang === "zh" ? "商場" : "Mall";
+      const liftTitle = c.state.lang === "zh" ? "升降機" : "Lift";
+      const escTitle = c.state.lang === "zh" ? "扶手電梯" : "Escalator";
+      const liftSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/></svg>';
+      const escSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h4.5l9-9H21"/><path d="M3 14h3.5l8.5-8.5H21"/><circle cx="10.5" cy="7" r="1.4"/></svg>';
       exitsRowsHtml =
         exitNoteHtml +
         st.exitDetails
@@ -1773,17 +1852,16 @@
             const places = c.state.lang === "zh" ? ex.placesZh : ex.placesEn;
             const mainName = (places && places[0]) || "";
             const subPlaces = places && places.length > 1 ? places.slice(1).join(" · ") : "";
-            const tags = [];
-            if (ex.mall) tags.push(`<span class="exit-tag mall">${mallLbl}</span>`);
-            if (ex.lift) tags.push(`<span class="exit-tag">${liftLbl}</span>`);
-            if (ex.escalator) tags.push(`<span class="exit-tag">${escLbl}</span>`);
+            const icons = [];
+            if (ex.lift) icons.push(`<span class="exit-icon-badge" title="${liftTitle}" aria-label="${liftTitle}">${liftSvg}</span>`);
+            if (ex.escalator) icons.push(`<span class="exit-icon-badge" title="${escTitle}" aria-label="${escTitle}">${escSvg}</span>`);
             return `
               <div class="exit-row">
-                <span class="exit-badge">${esc(ex.code)}</span>
+                ${renderExitBadgeHtml(ex.code)}
                 <div class="exit-info-col">
                   <div class="exit-main-row">
                     <span class="exit-main-name">${esc(mainName)}</span>
-                    ${tags.length ? `<span class="exit-tags">${tags.join("")}</span>` : ""}
+                    ${icons.length ? `<span class="exit-tags">${icons.join("")}</span>` : ""}
                   </div>
                   ${subPlaces ? `<div class="exit-sub-places">${esc(subPlaces)}</div>` : ""}
                 </div>
@@ -1799,7 +1877,7 @@
             const m = String(ex).match(/^([A-Z]\d*)\s+(.*)$/);
             const code = m ? m[1] : "•";
             const desc = m ? m[2] : ex;
-            return `<div class="exit-row"><span class="exit-badge">${esc(code)}</span><span>${esc(desc)}</span></div>`;
+            return `<div class="exit-row">${renderExitBadgeHtml(code)}<span>${esc(desc)}</span></div>`;
           })
           .join("");
     }
@@ -1988,6 +2066,7 @@
     function buildCandidates(val) {
       const q = String(val || "").trim().toLowerCase();
       const out = [];
+      const seen = new Set();
       for (const s of c.getStations()) {
         if (!c.isStationUsable(s)) continue;
         const stationMatch =
@@ -1996,13 +2075,43 @@
           s.en.toLowerCase().includes(q) ||
           s.code.toLowerCase().includes(q);
         if (stationMatch) {
-          out.push({ station: s, exitLabel: "" });
+          out.push({ station: s, exitCode: "", placeName: "" });
         }
         if (q) {
-          const exits = [...(s.exits.zh || []), ...(s.exits.en || [])];
-          for (const ex of exits) {
-            if (ex.toLowerCase().includes(q)) {
-              out.push({ station: s, exitLabel: ex });
+          if (Array.isArray(s.exitDetails) && s.exitDetails.length > 0) {
+            for (const ex of s.exitDetails) {
+              const pZh = ex.placesZh || [];
+              const pEn = ex.placesEn || [];
+              const maxLen = Math.max(pZh.length, pEn.length);
+              for (let i = 0; i < maxLen; i++) {
+                const zh = pZh[i] || "";
+                const en = pEn[i] || "";
+                if (zh.toLowerCase().includes(q) || en.toLowerCase().includes(q)) {
+                  const place = c.state.lang === "zh" ? zh || en : en || zh;
+                  const k = `${s.id}|${ex.code}|${place}`;
+                  if (!seen.has(k)) {
+                    seen.add(k);
+                    out.push({ station: s, exitCode: ex.code, placeName: place });
+                  }
+                }
+              }
+            }
+          } else {
+            const list = s.exits[c.state.lang] || [];
+            const altList = s.exits[c.state.lang === "zh" ? "en" : "zh"] || [];
+            for (let i = 0; i < Math.max(list.length, altList.length); i++) {
+              const primary = list[i] || altList[i] || "";
+              const alt = altList[i] || "";
+              if (primary.toLowerCase().includes(q) || alt.toLowerCase().includes(q)) {
+                const m = String(primary).match(/^([A-Z]\d*)\s+(.*)$/);
+                const code = m ? m[1] : "";
+                const place = m ? m[2] : primary;
+                const k = `${s.id}|${code}|${place}`;
+                if (!seen.has(k)) {
+                  seen.add(k);
+                  out.push({ station: s, exitCode: code, placeName: place });
+                }
+              }
             }
           }
         }
@@ -2018,33 +2127,44 @@
         return;
       }
       sug.innerHTML = items
-        .map(
-          (item) => `
-          <div class="nav-sug-item" data-pick-st="${item.station.id}" data-pick-exit="${esc(item.exitLabel)}">
-            <div>
-              <div>${esc(c.stationName(item.station))}</div>
-              ${item.exitLabel ? `<div class="map-sug-sub">${esc(item.exitLabel)}</div>` : ""}
+        .map((item) => {
+          const leftHtml =
+            item.exitCode && item.placeName
+              ? `<div class="map-sug-exit-row">
+                   ${renderExitBadgeHtml(item.exitCode, true)}
+                   <div>
+                     <div>${esc(item.placeName)}</div>
+                     <div class="map-sug-sub">${esc(c.stationName(item.station))}</div>
+                   </div>
+                 </div>`
+              : `<div><div>${esc(c.stationName(item.station))}</div></div>`;
+          return `
+            <div class="nav-sug-item" data-pick-st="${item.station.id}" data-pick-code="${esc(item.exitCode)}" data-pick-place="${esc(item.placeName)}">
+              ${leftHtml}
+              <span class="station-code-tag">${esc(item.station.code)}</span>
             </div>
-            <span class="station-code-tag">${esc(item.station.code)}</span>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
       sug.classList.remove("hidden");
 
       sug.querySelectorAll("[data-pick-st]").forEach((row) => {
         row.addEventListener("click", () => {
           const sid = row.getAttribute("data-pick-st");
-          const ex = row.getAttribute("data-pick-exit") || "";
+          const code = row.getAttribute("data-pick-code") || "";
+          const place = row.getAttribute("data-pick-place") || "";
+          const exitObj = code && place ? { code, place } : null;
           sug.classList.add("hidden");
           if (field === "origin") {
             mapOriginId = sid;
+            mapOriginExit = exitObj;
             syncMapPlannerInputs();
             root.SMS_MAP?.renderMap?.();
             if (mapDestId) openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel);
           } else {
             mapDestId = sid;
-            mapDestExitLabel = ex;
+            mapDestExit = exitObj;
+            mapDestExitLabel = exitObj ? `${exitObj.code} ${exitObj.place}` : "";
             if (!mapOriginId) mapOriginId = c.state.mockLocation;
             syncMapPlannerInputs();
             openJourneyOverlay(mapOriginId, mapDestId, mapDestExitLabel);
@@ -2096,7 +2216,10 @@
       const tmp = mapOriginId;
       mapOriginId = mapDestId;
       mapDestId = tmp;
-      mapDestExitLabel = "";
+      const tmpEx = mapOriginExit;
+      mapOriginExit = mapDestExit;
+      mapDestExit = tmpEx;
+      mapDestExitLabel = mapDestExit ? `${mapDestExit.code} ${mapDestExit.place}` : "";
       syncMapPlannerInputs();
     });
 
@@ -2149,7 +2272,11 @@
     });
     document.getElementById("journeySwapBtn")?.addEventListener("click", () => {
       c.triggerHaptic(10);
-      openJourneyOverlay(mapDestId, mapOriginId, "", { keepDepartTime: true });
+      const tmpEx = mapOriginExit;
+      mapOriginExit = mapDestExit;
+      mapDestExit = tmpEx;
+      mapDestExitLabel = mapDestExit ? `${mapDestExit.code} ${mapDestExit.place}` : "";
+      openJourneyOverlay(mapDestId, mapOriginId, mapDestExitLabel, { keepDepartTime: true });
     });
     document.getElementById("journeyFavBtn")?.addEventListener("click", (ev) => {
       if (!mapOriginId || !mapDestId) return;

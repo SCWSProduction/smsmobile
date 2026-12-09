@@ -241,7 +241,7 @@
         ...lines.map(
           (l) => `
           <button class="loc-filter-chip ${locFilterLineId === l.id ? "active" : ""}" type="button" data-loc-line="${l.id}">
-            <span class="line-badge" style="background:${l.color};color:${l.textColor};min-width:20px;height:18px;padding:0 5px;font-size:11px;">${l.code}</span>
+            <span class="line-badge" style="background:${l.color};color:${l.textColor};width:20px;min-width:20px;height:20px;padding:0;font-size:11.5px;">${l.code}</span>
             <span>${c.lineName(l)}</span>
           </button>`
         )
@@ -974,7 +974,14 @@
       }
       setTimeout(syncViewport, 60);
     });
-    document.addEventListener("focusout", () => setTimeout(syncViewport, 90));
+    document.addEventListener("focusout", () =>
+      setTimeout(() => {
+        syncViewport();
+        if (!isTextInput(document.activeElement) && core().state.activeTab === "map") {
+          window.scrollTo(0, 0);
+        }
+      }, 90)
+    );
   }
 
   function dismissSplash() {
